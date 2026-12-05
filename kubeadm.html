@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kubeadm Cluster Setup Guide</title>
+<script>
+(function(){var t=null;try{t=localStorage.getItem("kb-theme")}catch(e){}
+if(t!=="dark"&&t!=="light"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+document.documentElement.setAttribute("data-theme",t)})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--fg:#2b2b2b;--surf:#f4f4f4;--line:#c6c6c6;--line2:#e0e0e0;--mut:#525252;
+--hbg:#2b2b2b;--hfg:#fff;--hmut:#c6c6c6;--cbg:#2b2b2b;--cfg:#f4f4f4;--thbg:#2b2b2b;--thfg:#fff;
+--wbg:#2b2b2b;--wfg:#fff;--wcode:#444;--ring:#2b2b2b;
+--sans:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;--mono:"Roboto Mono",Menlo,Consolas,monospace}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#2b2b2b;--fg:#f4f4f4;--surf:#353535;--line:#5a5a5a;--line2:#3f3f3f;--mut:#c6c6c6;
+--hbg:#333;--hfg:#fff;--hmut:#c6c6c6;--cbg:#222;--cfg:#f4f4f4;--thbg:#454545;--thfg:#fff;
+--wbg:#f4f4f4;--wfg:#2b2b2b;--wcode:#e0e0e0;--ring:#f4f4f4}
+*{box-sizing:border-box;border-radius:0!important}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;font:400 16px/1.6 var(--sans);color:var(--fg);background:var(--bg)}
+a{color:var(--fg)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+header{background:var(--hbg);color:var(--hfg);padding:56px 32px 40px;border-bottom:4px solid var(--hfg)}
+header .in{max-width:1200px;margin:0 auto;position:relative}
+header h1{font:300 clamp(34px,6vw,60px)/1.1 var(--sans);margin:12px 0 16px;letter-spacing:-.5px}
+header p{max-width:62ch;color:var(--hmut);margin:0}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.badge{display:inline-block;font:500 12px/1 var(--mono);padding:6px 10px;border:1px solid var(--fg);background:var(--bg);color:var(--fg)}
+.badge.solid{background:var(--fg);color:var(--bg)}
+header .badge{border-color:var(--hfg);background:transparent;color:var(--hfg)}
+header .badge.solid{background:var(--hfg);color:var(--hbg)}
+#theme{position:absolute;top:0;right:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;color:var(--hfg);border:1px solid var(--hfg);cursor:pointer;padding:0}
+#theme:hover{background:var(--hfg);color:var(--hbg)}
+#theme svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:square}
+#theme .sun{display:none}
+:root[data-theme="dark"] #theme .sun{display:block}
+:root[data-theme="dark"] #theme .moon{display:none}
+header #theme:focus-visible{outline-color:var(--hfg)}
+.wrap{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:240px 1fr}
+nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;border-right:1px solid var(--line2);padding:24px 0}
+nav a{display:block;padding:8px 24px;font-size:14px;text-decoration:none;color:var(--mut);border-left:3px solid transparent}
+nav a:hover{background:var(--surf);color:var(--fg)}
+nav a.on{color:var(--fg);font-weight:600;border-left-color:var(--fg);background:var(--surf)}
+main{padding:16px 40px 80px;min-width:0}
+section{padding:40px 0;border-bottom:1px solid var(--line2)}
+h2{font:400 32px/1.2 var(--sans);margin:0 0 8px}
+h3{font:600 18px/1.3 var(--sans);margin:32px 0 8px}
+p{margin:8px 0;max-width:75ch}
+.lead{color:var(--mut)}
+.step{border:1px solid var(--line);margin:20px 0;background:var(--bg)}
+.step>.hd{display:flex;gap:12px;align-items:center;background:var(--surf);border-bottom:1px solid var(--line);padding:12px 16px;flex-wrap:wrap}
+.step>.hd b{font-weight:600}
+.step>.hd .n{background:var(--fg);color:var(--bg);font:500 13px/1 var(--mono);padding:6px 9px}
+.step>.bd{padding:4px 16px 16px}
+.ref{display:flex;gap:10px;align-items:baseline;border-left:4px solid var(--fg);background:var(--surf);padding:10px 14px;margin:14px 0 4px;font-size:14px;flex-wrap:wrap}
+.ref a{font-weight:500}
+.note{border:1px solid var(--line);border-left:4px solid var(--fg);padding:10px 14px;margin:14px 0;font-size:14px;background:var(--bg)}
+.note.warn{background:var(--wbg);color:var(--wfg);border-color:var(--wbg)}
+.note.warn code{background:var(--wcode);color:var(--wfg)}
+.note b{font-weight:600}
+code{font:400 .88em var(--mono);background:var(--surf);padding:2px 5px}
+.cb{position:relative;margin:12px 0;background:var(--cbg);border:1px solid var(--line)}
+.cb pre{margin:0;padding:16px 84px 16px 16px;overflow-x:auto;color:var(--cfg);font:400 13.5px/1.65 var(--mono)}
+.cb .cp{position:absolute;top:0;right:0;border:0;background:#f4f4f4;color:#2b2b2b;font:500 12px var(--mono);padding:8px 12px;cursor:pointer}
+.cb .cp:hover{background:#c6c6c6}
+.cb .cp.ok{background:#2b2b2b;color:#fff;outline:1px solid #fff;outline-offset:-1px}
+.cap{font:500 12px var(--mono);color:var(--mut);margin:16px 0 -6px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}
+th{background:var(--thbg);color:var(--thfg);text-align:left;font-weight:600;padding:10px 12px}
+td{border-bottom:1px solid var(--line2);padding:10px 12px;vertical-align:top}
+tr:nth-child(even) td{background:var(--surf)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:16px 0}
+.grid div{background:var(--bg);padding:16px}
+.grid b{display:block;margin:8px 0 4px}
+.grid span.d{font-size:14px;color:var(--mut)}
+footer{background:var(--hbg);color:var(--hmut);padding:32px;font-size:14px}
+footer .in{max-width:1200px;margin:0 auto}
+footer a{color:var(--hfg)}
+@media(max-width:900px){.wrap{display:block}nav{display:none}main{padding:8px 20px 60px}header{padding:40px 20px 32px}header h1{padding-right:56px}}
+@media print{nav,.cp,#theme{display:none}.wrap{display:block}.cb pre{white-space:pre-wrap}}
+.back{display:inline-block;margin:0 0 20px;font:500 13px var(--mono);color:var(--hfg);text-decoration:none;border:1px solid var(--hfg);padding:10px 14px}
+.back:hover{background:var(--hfg);color:var(--hbg)}
+.back-bottom{max-width:1200px;margin:0 auto;padding:0 40px 48px}
+.back-bottom .back{color:var(--fg);border-color:var(--fg);margin:0}
+.back-bottom .back:hover{background:var(--fg);color:var(--bg)}
+</style>
+</head>
+<body>
+<header><div class="in">
+<button id="theme" type="button" aria-label="Switch to dark theme" title="Toggle light / dark">
+<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
+<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+</button>
+<a class="back" href="index.html" aria-label="Back to index page">Back</a><br>
+<span class="badge solid">KUBERNETES v1.36</span>
+<h1>Kubeadm cluster setup guide</h1>
+<p>Build a one control-plane, multi-worker Kubernetes cluster on Ubuntu with kubeadm, containerd and Calico. Every step lists the nodes it runs on and links to the official documentation it comes from.</p>
+<div class="tags">
+<span class="badge">Ubuntu 22.04 / 24.04</span><span class="badge">containerd</span><span class="badge">Calico v3.33.1</span><span class="badge">AWS EC2</span>
+</div>
+</div></header>
+
+<div class="wrap">
+<nav id="nav" aria-label="Sections">
+<a href="#overview">Overview</a>
+<a href="#aws">1. AWS setup</a>
+<a href="#common">2. All nodes</a>
+<a href="#master">3. Control plane</a>
+<a href="#worker">4. Worker nodes</a>
+<a href="#verify">5. Verify</a>
+<a href="#scripts">6. Automation scripts</a>
+<a href="#trouble">7. Troubleshooting</a>
+<a href="#refs">8. Official docs</a>
+</nav>
+
+<main>
+<section id="overview">
+<h2>Overview</h2>
+<p class="lead">Run the steps in order. Each step carries a badge showing where to run it.</p>
+<div class="grid">
+<div><span class="badge solid">ALL NODES</span><b>Prepare the host</b><span class="d">Swap, kernel modules, sysctl, containerd, kubelet, kubeadm, kubectl.</span></div>
+<div><span class="badge">CONTROL PLANE</span><b>Create the cluster</b><span class="d">kubeadm init, kubeconfig, Calico, join command.</span></div>
+<div><span class="badge">WORKER</span><b>Join the cluster</b><span class="d">Run the join command with sudo and <code>--v=5</code>.</span></div>
+</div>
+<h3>Prerequisites</h3>
+<table>
+<tr><th>Requirement</th><th>Value</th></tr>
+<tr><td>OS</td><td>Ubuntu 22.04 or 24.04 LTS (64-bit)</td></tr>
+<tr><td>Size</td><td>2 vCPU and 2 GB RAM minimum per node, for example <code>t2.medium</code> or larger</td></tr>
+<tr><td>Access</td><td><code>sudo</code> privileges and outbound internet access</td></tr>
+<tr><td>Network</td><td>Full connectivity between all nodes, unique hostname, MAC address and product_uuid per node</td></tr>
+</table>
+<div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/install-kubeadm/" target="_blank" rel="noopener">Installing kubeadm: before you begin</a></div>
+</section>
+
+<section id="aws">
+<h2>1. AWS setup</h2>
+<p class="lead">Put every instance in the same security group and open the ports below. Do this before launching instances.</p>
+<div class="step"><div class="hd"><span class="n">1.1</span><b>Create the security group</b><span class="badge">AWS CONSOLE</span></div><div class="bd">
+<p>EC2 Dashboard, then <b>Network &amp; Security</b>, then <b>Security Groups</b>, then <b>Create security group</b>. Use the name <code>Kubernetes-Cluster-SG</code>, add a description and choose your VPC.</p>
+<table>
+<tr><th>Type</th><th>Protocol / Port</th><th>Source</th><th>Purpose</th></tr>
+<tr><td>SSH</td><td>TCP 22</td><td>Your IP</td><td>Remote administration</td></tr>
+<tr><td>Custom TCP</td><td>TCP 6443</td><td>The security group itself</td><td>Kubernetes API server, used by workers to join</td></tr>
+<tr><td>Custom TCP</td><td>TCP 10250</td><td>The security group itself</td><td>Kubelet API</td></tr>
+<tr><td>Custom TCP</td><td>TCP 2379-2380</td><td>The security group itself</td><td>etcd (control plane)</td></tr>
+<tr><td>Custom TCP</td><td>TCP 179</td><td>The security group itself</td><td>Calico BGP</td></tr>
+<tr><td>Custom</td><td>IP protocol 4 (IP-in-IP)</td><td>The security group itself</td><td>Calico pod traffic between nodes</td></tr>
+<tr><td>Custom TCP</td><td>TCP 30000-32767</td><td>As needed</td><td>NodePort services</td></tr>
+</table>
+<div class="note"><b>Simplest option:</b> add one rule, <b>All traffic</b>, with the source set to the security group itself, plus SSH from your IP. This covers every node-to-node port above. Avoid <code>0.0.0.0/0</code> for 6443 on anything but a throwaway lab.</div>
+<div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kubernetes.io/docs/reference/networking/ports-and-protocols/" target="_blank" rel="noopener">Kubernetes ports and protocols</a><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules.html" target="_blank" rel="noopener">AWS security group rules</a></div>
+</div></div>
+<div class="step"><div class="hd"><span class="n">1.2</span><b>Attach it when launching instances</b><span class="badge">AWS CONSOLE</span></div><div class="bd">
+<p>Under <b>Network settings</b>, choose <b>Select existing security group</b> and pick <code>Kubernetes-Cluster-SG</code>. Use the node's <b>private IP</b> for the join command. Security groups can be edited later.</p>
+</div></div>
+</section>
+
+<section id="common">
+<h2>2. Prepare all nodes</h2>
+<p class="lead">Run every step in this section on the control plane and on every worker.</p>
+
+<div class="step"><div class="hd"><span class="n">2.1</span><b>Disable swap</b><span class="badge solid">ALL NODES</span></div><div class="bd">
+<p>The kubelet does not run with swap enabled by default. The second command keeps swap off after a reboot.</p>
+<div class="cb"><pre>sudo swapoff -a
+sudo sed -i '/ swap / s/^\(.*\)$/#\1/g' /etc/fstab</pre></div>
+<div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/install-kubeadm/#swap-configuration" target="_blank" rel="noopener">kubeadm install: swap configuration</a></div>
+</div></div>
+
+<div class="step"><div class="hd"><span class="n">2.2</span><b>Load kernel modules</b><span class="badge solid">ALL NODES</span></div><div class="bd">
+<p><code>overlay</code> is needed by containerd and <code>br_netfilter</code> lets iptables see bridged pod traffic.</p>
+<div class="cb"><pre>cat &lt;&lt;EOF | sudo tee /etc/modules-load.d/k8s.conf
+overlay
+br_netfilter
+EOF
+
+sudo modprobe overlay
+sudo modprobe br_netfilter</pre></div>
+</div></div>
+
+<div class="step"><div class="hd"><span class="n">2.3</span><b>Set sysctl parameters</b><span class="badge solid">ALL NODES</span></div><div class="bd">
+<div class="cb"><pre>cat &lt;&lt;EOF | sudo tee /etc/sysctl.d/k8s.conf
+net.bridge.bridge-nf-call-iptables  = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+net.ipv4.ip_forward                 = 1
+EOF
+
+sudo sysctl --system
+lsmod | grep br_netfilter
+lsmod | grep overlay</pre></div>
+<div class="note"><b>Expected:</b> both <code>lsmod</code> commands print a line. If either is empty, repeat step 2.2.</div>
+<div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kubernetes.io/docs/setup/production-environment/container-runtimes/#install-and-configure-prerequisites" target="_blank" rel="noopener">Container runtimes: install and configure prerequisites</a></div>
+</div></div>
+
+<div class="step"><div class="hd"><span class="n">2.4</span><b>Install containerd</b><span class="badge solid">ALL NODES</span></div><div class="bd">
+<p>containerd comes from Docker's apt repository. The config enables the systemd cgroup driver, which must match the kubelet.</p>
+<div class="cb"><pre>sudo apt-get update
+sudo apt-get install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release &amp;&amp; echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") stable" | sudo tee /etc/apt/sources.list.d/docker.list &gt; /dev/null
+
+sudo apt-get update
+sudo apt-get install -y containerd.io</pre></div>
+<div class="cap">Configure the systemd cgroup driver</div>
+<div class="cb"><pre>sudo mkdir -p /etc/containerd
+containerd config default | sed 's/SystemdCgroup = false/SystemdCgroup = true/' | sudo tee /etc/containerd/config.toml &gt; /dev/null
+
+sudo systemctl restart containerd
+sudo systemctl enable containerd
+sudo systemctl is-active containerd</pre></div>
+<div class="note"><b>Expected:</b> the last command prints <code>active</code>. Confirm the change with <code>grep SystemdCgroup /etc/containerd/config.toml</code>, which must show <code>true</code>.</div>
+<div class="note">The original guide also rewrote the pause image to <code>3.9</code>. That is removed here, because the default config already ships a pause image that matches the installed containerd. If kubeadm prints a sandbox image warning, it is safe to ignore.</div>
+<div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kubernetes.io/docs/setup/production-environment/container-runtimes/#containerd" target="_blank" rel="noopener">Container runtimes: containerd</a><a href="https://docs.docker.com/engine/install/ubuntu/#install-using-the-repository" target="_blank" rel="noopener">Docker apt repository</a></div>
+</div></div>
+
+<div class="step"><div class="hd"><span class="n">2.5</span><b>Install kubelet, kubeadm and kubectl</b><span class="badge solid">ALL NODES</span></div><div class="bd">
+<p>This uses the community-owned <code>pkgs.k8s.io</code> repository, pinned to the <b>v1.36</b> minor release. To use another minor version, change <code>v1.36</code> in both lines.</p>
+<div class="cb"><pre>sudo apt-get update
+sudo apt-get install -y apt-transport-https ca-certificates curl gpg
+
+sudo mkdir -p -m 755 /etc/apt/keyrings
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.36/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+
+echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.36/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
+
+sudo apt-get update
+sudo apt-get install -y kubelet kubeadm kubectl
+sudo apt-mark hold kubelet kubeadm kubectl
+sudo systemctl enable --now kubelet</pre></div>
+<div class="note"><b>Expected:</b> <code>kubeadm version -o short</code> prints a <code>v1.36.x</code> version. The kubelet restarts every few seconds until <code>kubeadm init</code> or <code>kubeadm join</code> runs. That is normal.</div>
+<div class="note warn"><b>Why hold?</b> <code>apt-mark hold</code> stops a routine <code>apt upgrade</code> from changing cluster component versions. Upgrade them deliberately with the kubeadm upgrade procedure.</div>
+<div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/install-kubeadm/#installing-kubeadm-kubelet-and-kubectl" target="_blank" rel="noopener">Installing kubeadm, kubelet and kubectl</a></div>
+</div></div>
+</section>
+
+<section id="master">
+<h2>3. Create the control plane</h2>
+<p class="lead">Run these steps only on the master node.</p>
+
+<div class="step"><div class="hd"><span class="n">3.1</span><b>Initialize the cluster</b><span class="badge">CONTROL PLANE</span></div><div class="bd">
+<div class="cb"><pre>sudo kubeadm init --pod-network-cidr=192.168.0.0/16</pre></div>
+<p>The pod CIDR <code>192.168.0.0/16</code> matches Calico's default pool. It must not overlap your VPC or node subnet. The default AWS VPC uses <code>172.31.0.0/16</code>, so there is no clash. If your network uses <code>192.168.x.x</code>, choose another range and set the same value in Calico's <code>CALICO_IPV4POOL_CIDR</code>.</p>
+<div class="note"><b>Expected:</b> the output ends with <code>Your Kubernetes control-plane has initialized successfully!</code> and prints a <code>kubeadm join</code> command. Initialization takes one to three minutes.</div>
+<div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/#initializing-your-control-plane-node" target="_blank" rel="noopener">Initializing your control-plane node</a></div>
+</div></div>
+
+<div class="step"><div class="hd"><span class="n">3.2</span><b>Set up kubeconfig</b><span class="badge">CONTROL PLANE</span></div><div class="bd">
+<div class="cb"><pre>mkdir -p "$HOME/.kube"
+sudo cp -f /etc/kubernetes/admin.conf "$HOME/.kube/config"
+sudo chown "$(id -u):$(id -g)" "$HOME/.kube/config"
+
+kubectl get nodes</pre></div>
+<div class="note"><b>Expected:</b> the master shows <code>NotReady</code> until the network plugin is installed in the next step.</div>
+</div></div>
+
+<div class="step"><div class="hd"><span class="n">3.3</span><b>Install the Calico network plugin</b><span class="badge">CONTROL PLANE</span></div><div class="bd">
+<div class="cb"><pre>kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/calico.yaml</pre></div>
+<div class="cap">Watch the pods start (press Ctrl+C when all are Running)</div>
+<div class="cb"><pre>kubectl get pods -n kube-system -w</pre></div>
+<div class="note"><b>Expected:</b> <code>calico-node</code>, <code>calico-kube-controllers</code> and <code>coredns</code> pods become <code>Running</code> within a few minutes, then the master turns <code>Ready</code>.</div>
+<div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://docs.tigera.io/calico/latest/getting-started/kubernetes/self-managed-onprem/onpremises" target="_blank" rel="noopener">Calico: install on self-managed Kubernetes</a><a href="https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/#pod-network" target="_blank" rel="noopener">Installing a Pod network add-on</a></div>
+</div></div>
+
+<div class="step"><div class="hd"><span class="n">3.4</span><b>Generate the join command</b><span class="badge">CONTROL PLANE</span></div><div class="bd">
+<div class="cb"><pre>kubeadm token create --print-join-command</pre></div>
+<p>Copy the whole output. It looks like <code>kubeadm join 10.0.1.10:6443 --token ... --discovery-token-ca-cert-hash sha256:...</code>.</p>
+<div class="note warn"><b>Tokens expire after 24 hours.</b> Run this command again to get a fresh one. Treat the token like a password.</div>
+<div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/#join-nodes" target="_blank" rel="noopener">Joining your nodes</a><a href="https://kubernetes.io/docs/reference/setup-tools/kubeadm/kubeadm-token/" target="_blank" rel="noopener">kubeadm token reference</a></div>
+</div></div>
+</section>
+
+<section id="worker">
+<h2>4. Join the worker nodes</h2>
+<p class="lead">Complete section 2 on each worker first, then run these steps on every worker.</p>
+
+<div class="step"><div class="hd"><span class="n">4.1</span><b>Reset leftover state</b><span class="badge solid">WORKER</span><span class="badge">OPTIONAL</span></div><div class="bd">
+<p>Only needed if this node was part of a cluster before, or a previous join failed. Skip it on a fresh machine.</p>
+<div class="cb"><pre>sudo kubeadm reset -f</pre></div>
+<div class="note"><b>Correction:</b> the original README used <code>kubeadm reset pre-flight checks</code>. That is not a valid command. Pre-flight checks run automatically as part of <code>kubeadm join</code>.</div>
+<div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kubernetes.io/docs/reference/setup-tools/kubeadm/kubeadm-reset/" target="_blank" rel="noopener">kubeadm reset</a></div>
+</div></div>
+
+<div class="step"><div class="hd"><span class="n">4.2</span><b>Run the join command</b><span class="badge solid">WORKER</span></div><div class="bd">
+<p>Paste the command from step 3.4, add <code>sudo</code> at the start and <code>--v=5</code> at the end for verbose output.</p>
+<div class="cb"><pre>sudo kubeadm join &lt;control-plane-private-ip&gt;:6443 --token &lt;token&gt; \
+  --discovery-token-ca-cert-hash sha256:&lt;hash&gt; \
+  --cri-socket "unix:///run/containerd/containerd.sock" --v=5</pre></div>
+<div class="note"><b>Expected:</b> the output ends with <code>This node has joined the cluster</code>. The <code>--cri-socket</code> flag is optional when containerd is the only runtime installed, but it is harmless to keep.</div>
+<div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kubernetes.io/docs/reference/setup-tools/kubeadm/kubeadm-join/" target="_blank" rel="noopener">kubeadm join</a></div>
+</div></div>
+</section>
+
+<section id="verify">
+<h2>5. Verify the cluster</h2>
+<div class="step"><div class="hd"><span class="n">5.1</span><b>Check nodes and system pods</b><span class="badge">CONTROL PLANE</span></div><div class="bd">
+<div class="cb"><pre>kubectl get nodes -o wide
+kubectl get pods -A</pre></div>
+<div class="note"><b>Expected:</b> every node shows <code>Ready</code> (workers can take a minute) and all pods in <code>kube-system</code> are <code>Running</code>. Workers show <code>&lt;none&gt;</code> under ROLES by default. This is normal.</div>
+</div></div>
+<div class="step"><div class="hd"><span class="n">5.2</span><b>Run a test workload</b><span class="badge">CONTROL PLANE</span></div><div class="bd">
+<div class="cb"><pre>kubectl create deployment nginx --image=nginx --replicas=2
+kubectl expose deployment nginx --type=NodePort --port=80
+kubectl get pods -o wide
+kubectl get svc nginx</pre></div>
+<p>Open <code>http://&lt;any-node-public-ip&gt;:&lt;nodeport&gt;</code>. The NodePort must be allowed in the security group. Clean up with:</p>
+<div class="cb"><pre>kubectl delete svc,deployment nginx</pre></div>
+</div></div>
+<div class="step"><div class="hd"><span class="n">5.3</span><b>Check containers on a worker</b><span class="badge solid">WORKER</span></div><div class="bd">
+<div class="cb"><pre>sudo systemctl status kubelet --no-pager
+sudo ctr -n k8s.io containers ls</pre></div>
+<p>The kubelet must be <code>active (running)</code> and containers such as <code>calico-node</code> and <code>kube-proxy</code> appear in the list.</p>
+</div></div>
+</section>
+
+<section id="scripts">
+<h2>6. Automation scripts</h2>
+<p class="lead">The same steps as scripts, with <code>set -euo pipefail</code> so a failing command stops the run. Save each file, then run <code>bash &lt;file&gt;</code>.</p>
+
+<div class="step"><div class="hd"><span class="n">A</span><b>common.sh</b><span class="badge solid">ALL NODES</span></div><div class="bd">
+<div class="cb"><pre>#!/bin/bash
+set -euo pipefail
+
+echo "[1/5] Disabling swap..."
+sudo swapoff -a
+sudo sed -i '/ swap / s/^\(.*\)$/#\1/g' /etc/fstab
+
+echo "[2/5] Loading kernel modules..."
+cat &lt;&lt;EOF | sudo tee /etc/modules-load.d/k8s.conf
+overlay
+br_netfilter
+EOF
+sudo modprobe overlay
+sudo modprobe br_netfilter
+
+echo "[3/5] Setting sysctl parameters..."
+cat &lt;&lt;EOF | sudo tee /etc/sysctl.d/k8s.conf
+net.bridge.bridge-nf-call-iptables  = 1
+net.bridge.bridge-nf-call-ip6tables = 1
+net.ipv4.ip_forward                 = 1
+EOF
+sudo sysctl --system
+
+echo "[4/5] Installing containerd..."
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release &amp;&amp; echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") stable" | sudo tee /etc/apt/sources.list.d/docker.list &gt; /dev/null
+sudo apt-get update
+sudo apt-get install -y containerd.io
+sudo mkdir -p /etc/containerd
+containerd config default | sed 's/SystemdCgroup = false/SystemdCgroup = true/' | sudo tee /etc/containerd/config.toml &gt; /dev/null
+sudo systemctl restart containerd
+sudo systemctl enable containerd
+
+echo "[5/5] Installing Kubernetes components..."
+sudo apt-get install -y apt-transport-https gpg
+sudo mkdir -p -m 755 /etc/apt/keyrings
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.36/deb/Release.key | sudo gpg --dearmor --yes -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.36/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
+sudo apt-get update
+sudo apt-get install -y kubelet kubeadm kubectl
+sudo apt-mark hold kubelet kubeadm kubectl
+sudo systemctl enable --now kubelet
+
+echo "Common setup complete."</pre></div>
+</div></div>
+
+<div class="step"><div class="hd"><span class="n">B</span><b>master.sh</b><span class="badge">CONTROL PLANE</span></div><div class="bd">
+<div class="cb"><pre>#!/bin/bash
+set -euo pipefail
+
+echo "Initializing Kubernetes control plane..."
+sudo kubeadm init --pod-network-cidr=192.168.0.0/16
+
+echo "Setting up kubeconfig..."
+mkdir -p "$HOME/.kube"
+sudo cp -f /etc/kubernetes/admin.conf "$HOME/.kube/config"
+sudo chown "$(id -u):$(id -g)" "$HOME/.kube/config"
+
+echo "Installing Calico..."
+kubectl apply -f https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/calico.yaml
+
+echo "Join command for workers:"
+kubeadm token create --print-join-command</pre></div>
+</div></div>
+
+<div class="step"><div class="hd"><span class="n">C</span><b>worker.sh</b><span class="badge solid">WORKER</span></div><div class="bd">
+<p>Pass the full join command as the arguments: <code>bash worker.sh kubeadm join 10.0.1.10:6443 --token ... --discovery-token-ca-cert-hash sha256:...</code></p>
+<div class="cb"><pre>#!/bin/bash
+set -euo pipefail
+
+if [ "$#" -lt 3 ]; then
+  echo "Usage: bash worker.sh &lt;full kubeadm join command&gt;"
+  exit 1
+fi
+
+sudo kubeadm reset -f
+sudo "$@" --cri-socket "unix:///run/containerd/containerd.sock" --v=5</pre></div>
+</div></div>
+</section>
+
+<section id="trouble">
+<h2>7. Troubleshooting</h2>
+<table>
+<tr><th>Symptom</th><th>Cause and fix</th></tr>
+<tr><td>Worker join hangs or times out</td><td>Port 6443 is blocked. Check the security group and use the control plane's <b>private</b> IP. Test with <code>nc -vz &lt;ip&gt; 6443</code>.</td></tr>
+<tr><td><code>token ... not found</code> or <code>invalid</code></td><td>The token expired. Run <code>kubeadm token create --print-join-command</code> on the master again.</td></tr>
+<tr><td>Nodes stay <code>NotReady</code></td><td>The network plugin is not running. Check <code>kubectl get pods -n kube-system</code> and <code>kubectl describe pod &lt;calico-node-pod&gt; -n kube-system</code>. Confirm IP protocol 4 and TCP 179 are allowed between nodes.</td></tr>
+<tr><td>Pods restart in a loop, kubelet logs mention cgroups</td><td><code>SystemdCgroup</code> is not <code>true</code>. Fix <code>/etc/containerd/config.toml</code>, then <code>sudo systemctl restart containerd kubelet</code>.</td></tr>
+<tr><td><code>kubectl</code> says connection refused on localhost:8080</td><td>kubeconfig is missing. Repeat step 3.2.</td></tr>
+<tr><td><code>[ERROR Swap]</code> during init or join</td><td>Swap is still on. Repeat step 2.1 and confirm <code>swapon --show</code> prints nothing.</td></tr>
+<tr><td>Calico pods fail, pod CIDR conflict</td><td>The pod CIDR overlaps the VPC range. Reset with <code>sudo kubeadm reset -f</code> and run init again with a non-overlapping <code>--pod-network-cidr</code>.</td></tr>
+</table>
+<div class="note"><b>Start over on any node:</b> <code>sudo kubeadm reset -f</code>, then <code>sudo rm -rf /etc/cni/net.d $HOME/.kube</code>.</div>
+<div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/troubleshooting-kubeadm/" target="_blank" rel="noopener">Troubleshooting kubeadm</a></div>
+</section>
+
+<section id="refs">
+<h2>8. Official documentation</h2>
+<table>
+<tr><th>Topic</th><th>Link</th></tr>
+<tr><td>Install kubeadm, kubelet, kubectl</td><td><a href="https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/install-kubeadm/" target="_blank" rel="noopener">kubernetes.io: install-kubeadm</a></td></tr>
+<tr><td>Create a cluster with kubeadm</td><td><a href="https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm/" target="_blank" rel="noopener">kubernetes.io: create-cluster-kubeadm</a></td></tr>
+<tr><td>Container runtimes</td><td><a href="https://kubernetes.io/docs/setup/production-environment/container-runtimes/" target="_blank" rel="noopener">kubernetes.io: container-runtimes</a></td></tr>
+<tr><td>Ports and protocols</td><td><a href="https://kubernetes.io/docs/reference/networking/ports-and-protocols/" target="_blank" rel="noopener">kubernetes.io: ports-and-protocols</a></td></tr>
+<tr><td>kubeadm init, join, reset, token</td><td><a href="https://kubernetes.io/docs/reference/setup-tools/kubeadm/" target="_blank" rel="noopener">kubernetes.io: kubeadm reference</a></td></tr>
+<tr><td>Calico on self-managed clusters</td><td><a href="https://docs.tigera.io/calico/latest/getting-started/kubernetes/self-managed-onprem/onpremises" target="_blank" rel="noopener">docs.tigera.io: Calico install</a></td></tr>
+<tr><td>Docker apt repository (containerd.io)</td><td><a href="https://docs.docker.com/engine/install/ubuntu/" target="_blank" rel="noopener">docs.docker.com: Ubuntu install</a></td></tr>
+<tr><td>AWS security groups</td><td><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules.html" target="_blank" rel="noopener">docs.aws.amazon.com: security group rules</a></td></tr>
+</table>
+<div class="note">Version numbers (Kubernetes v1.36, Calico v3.33.1) follow your reference commands. Before a production install, confirm they are current on the pages above.</div>
+</section>
+</main>
+</div>
+
+<div class="back-bottom"><a class="back" href="index.html">Back</a></div>
+<footer><div class="in">Kubeadm cluster setup guide. Commands are for Ubuntu with containerd and Calico. Check the <a href="https://kubernetes.io/docs/setup/production-environment/tools/kubeadm/" target="_blank" rel="noopener">official kubeadm documentation</a> for the latest changes.</div></footer>
+
+<script>
+document.querySelectorAll('.cb').forEach(function(box){
+  var b=document.createElement('button');
+  b.className='cp';b.type='button';b.textContent='Copy';
+  b.addEventListener('click',function(){
+    var t=box.querySelector('pre').innerText;
+    var done=function(){b.textContent='Copied';b.classList.add('ok');setTimeout(function(){b.textContent='Copy';b.classList.remove('ok')},1500)};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){})}
+    else{var r=document.createRange();r.selectNodeContents(box.querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');done()}
+  });
+  box.appendChild(b);
+});
+var tb=document.getElementById('theme');
+function setLabel(){var d=document.documentElement.getAttribute('data-theme')==='dark';tb.setAttribute('aria-label',d?'Switch to light theme':'Switch to dark theme');tb.setAttribute('aria-pressed',d?'true':'false')}
+tb.addEventListener('click',function(){var n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('kb-theme',n)}catch(e){}setLabel()});
+setLabel();
+var links=[].slice.call(document.querySelectorAll('#nav a'));
+var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+function spy(){var y=scrollY+120,i=0;secs.forEach(function(s,k){if(s.offsetTop<=y)i=k});links.forEach(function(a,k){a.classList.toggle('on',k===i)})}
+addEventListener('scroll',spy,{passive:true});spy();
+</script>
+</body>
+</html>

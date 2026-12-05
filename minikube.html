@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minikube Setup Guide</title>
+<script>
+(function(){var t=null;try{t=localStorage.getItem("kb-theme")}catch(e){}
+if(t!=="dark"&&t!=="light"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
+document.documentElement.setAttribute("data-theme",t)})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--fg:#2b2b2b;--surf:#f4f4f4;--line:#c6c6c6;--line2:#e0e0e0;--mut:#525252;
+--hbg:#2b2b2b;--hfg:#fff;--hmut:#c6c6c6;--cbg:#2b2b2b;--cfg:#f4f4f4;--thbg:#2b2b2b;--thfg:#fff;
+--wbg:#2b2b2b;--wfg:#fff;--wcode:#444;--ring:#2b2b2b;
+--sans:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;--mono:"Roboto Mono",Menlo,Consolas,monospace}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#2b2b2b;--fg:#f4f4f4;--surf:#353535;--line:#5a5a5a;--line2:#3f3f3f;--mut:#c6c6c6;
+--hbg:#333;--hfg:#fff;--hmut:#c6c6c6;--cbg:#222;--cfg:#f4f4f4;--thbg:#454545;--thfg:#fff;
+--wbg:#f4f4f4;--wfg:#2b2b2b;--wcode:#e0e0e0;--ring:#f4f4f4}
+*{box-sizing:border-box;border-radius:0!important}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;font:400 16px/1.6 var(--sans);color:var(--fg);background:var(--bg)}
+a{color:var(--fg)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+header{background:var(--hbg);color:var(--hfg);padding:56px 32px 40px;border-bottom:4px solid var(--hfg)}
+header .in{max-width:1200px;margin:0 auto;position:relative}
+header h1{font:300 clamp(34px,6vw,60px)/1.1 var(--sans);margin:12px 0 16px;letter-spacing:-.5px}
+header p{max-width:62ch;color:var(--hmut);margin:0}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.badge{display:inline-block;font:500 12px/1 var(--mono);padding:6px 10px;border:1px solid var(--fg);background:var(--bg);color:var(--fg)}
+.badge.solid{background:var(--fg);color:var(--bg)}
+header .badge{border-color:var(--hfg);background:transparent;color:var(--hfg)}
+header .badge.solid{background:var(--hfg);color:var(--hbg)}
+#theme{position:absolute;top:0;right:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;color:var(--hfg);border:1px solid var(--hfg);cursor:pointer;padding:0}
+#theme:hover{background:var(--hfg);color:var(--hbg)}
+#theme svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:square}
+#theme .sun{display:none}
+:root[data-theme="dark"] #theme .sun{display:block}
+:root[data-theme="dark"] #theme .moon{display:none}
+header #theme:focus-visible{outline-color:var(--hfg)}
+.wrap{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:240px 1fr}
+nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;border-right:1px solid var(--line2);padding:24px 0}
+nav a{display:block;padding:8px 24px;font-size:14px;text-decoration:none;color:var(--mut);border-left:3px solid transparent}
+nav a:hover{background:var(--surf);color:var(--fg)}
+nav a.on{color:var(--fg);font-weight:600;border-left-color:var(--fg);background:var(--surf)}
+main{padding:16px 40px 80px;min-width:0}
+section{padding:40px 0;border-bottom:1px solid var(--line2)}
+h2{font:400 32px/1.2 var(--sans);margin:0 0 8px}
+h3{font:600 18px/1.3 var(--sans);margin:32px 0 8px}
+p{margin:8px 0;max-width:75ch}
+.lead{color:var(--mut)}
+.step{border:1px solid var(--line);margin:20px 0;background:var(--bg)}
+.step>.hd{display:flex;gap:12px;align-items:center;background:var(--surf);border-bottom:1px solid var(--line);padding:12px 16px;flex-wrap:wrap}
+.step>.hd b{font-weight:600}
+.step>.hd .n{background:var(--fg);color:var(--bg);font:500 13px/1 var(--mono);padding:6px 9px}
+.step>.bd{padding:4px 16px 16px}
+.ref{display:flex;gap:10px;align-items:baseline;border-left:4px solid var(--fg);background:var(--surf);padding:10px 14px;margin:14px 0 4px;font-size:14px;flex-wrap:wrap}
+.ref a{font-weight:500}
+.note{border:1px solid var(--line);border-left:4px solid var(--fg);padding:10px 14px;margin:14px 0;font-size:14px;background:var(--bg)}
+.note.warn{background:var(--wbg);color:var(--wfg);border-color:var(--wbg)}
+.note.warn code{background:var(--wcode);color:var(--wfg)}
+.note b{font-weight:600}
+code{font:400 .88em var(--mono);background:var(--surf);padding:2px 5px}
+.cb{position:relative;margin:12px 0;background:var(--cbg);border:1px solid var(--line)}
+.cb pre{margin:0;padding:16px 84px 16px 16px;overflow-x:auto;color:var(--cfg);font:400 13.5px/1.65 var(--mono)}
+.cb .cp{position:absolute;top:0;right:0;border:0;background:#f4f4f4;color:#2b2b2b;font:500 12px var(--mono);padding:8px 12px;cursor:pointer}
+.cb .cp:hover{background:#c6c6c6}
+.cb .cp.ok{background:#2b2b2b;color:#fff;outline:1px solid #fff;outline-offset:-1px}
+.cap{font:500 12px var(--mono);color:var(--mut);margin:16px 0 -6px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}
+th{background:var(--thbg);color:var(--thfg);text-align:left;font-weight:600;padding:10px 12px}
+td{border-bottom:1px solid var(--line2);padding:10px 12px;vertical-align:top}
+tr:nth-child(even) td{background:var(--surf)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:16px 0}
+.grid div{background:var(--bg);padding:16px}
+.grid b{display:block;margin:8px 0 4px}
+.grid span.d{font-size:14px;color:var(--mut)}
+footer{background:var(--hbg);color:var(--hmut);padding:32px;font-size:14px}
+footer .in{max-width:1200px;margin:0 auto}
+footer a{color:var(--hfg)}
+@media(max-width:900px){.wrap{display:block}nav{display:none}main{padding:8px 20px 60px}header{padding:40px 20px 32px}header h1{padding-right:56px}}
+@media print{nav,.cp,#theme{display:none}.wrap{display:block}.cb pre{white-space:pre-wrap}}
+.back{display:inline-block;margin:0 0 20px;font:500 13px var(--mono);color:var(--hfg);text-decoration:none;border:1px solid var(--hfg);padding:10px 14px}
+.back:hover{background:var(--hfg);color:var(--hbg)}
+.back-bottom{max-width:1200px;margin:0 auto;padding:0 40px 48px}
+.back-bottom .back{color:var(--fg);border-color:var(--fg);margin:0}
+.back-bottom .back:hover{background:var(--fg);color:var(--bg)}
+</style>
+</head>
+<body>
+<header><div class="in">
+<button id="theme" type="button" aria-label="Switch to dark theme" title="Toggle light / dark">
+<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
+<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+</button>
+<a class="back" href="index.html" aria-label="Back to index page">Back</a><br>
+<span class="badge solid">MINIKUBE</span>
+<h1>Minikube setup guide</h1>
+<p>Run a local single-node Kubernetes cluster on Ubuntu using the Docker driver. Install the tools, start the cluster, deploy a test app and open the Dashboard. Every step links to the official documentation.</p>
+<div class="tags"><span class="badge">Ubuntu 22.04 / 24.04</span><span class="badge">Docker driver</span><span class="badge">kubectl</span></div>
+</div></header>
+
+<div class="wrap">
+<nav id="nav" aria-label="Sections"><a href="#overview">Overview</a><a href="#docker">1. Install Docker</a><a href="#install">2. Install minikube</a><a href="#start">3. Start cluster</a><a href="#app">4. Test app</a><a href="#addons">5. Dashboard</a><a href="#multi">6. Multi-node</a><a href="#manage">7. Stop and delete</a><a href="#trouble">8. Troubleshooting</a><a href="#refs">9. Official docs</a></nav>
+
+<main><section id="overview"><h2>Overview</h2><p class="lead">minikube runs a local Kubernetes cluster for learning and development. With the Docker driver, the whole node runs as one Docker container, so no virtual machine is needed.</p><div class="grid"><div><span class="badge solid">HOST MACHINE</span><b>Install tools</b><span class="d">Docker, minikube and kubectl.</span></div>
+<div><span class="badge">MINIKUBE CLUSTER</span><b>Start and use</b><span class="d">Start, check status, deploy a test app.</span></div>
+<div><span class="badge">ADD-ONS</span><b>Dashboard and more</b><span class="d">Web UI, metrics, ingress, and an optional multi-node cluster.</span></div></div>
+<h3>Prerequisites</h3><table><tr><th>Requirement</th><th>Value</th></tr>
+<tr><td>OS</td><td>Ubuntu 22.04 or 24.04 (64-bit, amd64 or arm64)</td></tr>
+<tr><td>Resources</td><td>2 CPUs, 2 GB free memory and 20 GB free disk</td></tr>
+<tr><td>Access</td><td><code>sudo</code> and internet access, and a regular (non-root) user</td></tr>
+<tr><td>Container runtime</td><td>Docker, installed in section 1</td></tr></table><div class="note"><b>Virtualization check not needed.</b> The reference guide checks for <code>vmx</code> or <code>svm</code> CPU flags. That only matters for VM drivers such as KVM or VirtualBox. The Docker driver used here does not need it, so this works on a normal EC2 instance such as a <code>t3.medium</code>.</div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://minikube.sigs.k8s.io/docs/start/" target="_blank" rel="noopener">minikube get started</a></div></section><section id="docker"><h2>1. Install Docker</h2><p class="lead">minikube uses Docker as its driver in this guide.</p><div class="step"><div class="hd"><span class="n">1.1</span><b>Install Docker Engine</b><span class="badge solid">HOST MACHINE</span></div><div class="bd"><div class="cb"><pre>sudo apt-get update
+sudo apt-get install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release &amp;&amp; echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") stable" | sudo tee /etc/apt/sources.list.d/docker.list &gt; /dev/null
+
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo systemctl enable --now docker</pre></div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://docs.docker.com/engine/install/ubuntu/" target="_blank" rel="noopener">Docker Engine on Ubuntu</a></div></div></div><div class="step"><div class="hd"><span class="n">1.2</span><b>Run Docker without sudo</b><span class="badge solid">HOST MACHINE</span></div><div class="bd"><div class="cb"><pre>sudo usermod -aG docker $USER
+newgrp docker
+
+docker run --rm hello-world</pre></div><div class="note"><b>Expected:</b> <code>Hello from Docker!</code> is printed. If you still see <code>permission denied</code>, log out and connect again.</div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://docs.docker.com/engine/install/linux-postinstall/" target="_blank" rel="noopener">Docker post-install steps</a><a href="https://minikube.sigs.k8s.io/docs/drivers/docker/" target="_blank" rel="noopener">Docker driver</a></div></div></div></section><section id="install"><h2>2. Install minikube and kubectl</h2><div class="step"><div class="hd"><span class="n">2.1</span><b>Install minikube</b><span class="badge solid">HOST MACHINE</span></div><div class="bd"><div class="cb"><pre>ARCH=$(dpkg --print-architecture)   # amd64 or arm64
+curl -fsSLO "https://github.com/kubernetes/minikube/releases/latest/download/minikube-linux-${ARCH}"
+sudo install "minikube-linux-${ARCH}" /usr/local/bin/minikube
+rm "minikube-linux-${ARCH}"
+
+minikube version</pre></div><div class="note"><b>Expected:</b> a <code>minikube version: v1.x.x</code> line is printed.</div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://minikube.sigs.k8s.io/docs/start/" target="_blank" rel="noopener">minikube: install</a></div></div></div><div class="step"><div class="hd"><span class="n">2.2</span><b>Install kubectl</b><span class="badge solid">HOST MACHINE</span></div><div class="bd"><div class="cb"><pre>ARCH=$(dpkg --print-architecture)
+curl -fsSLO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/${ARCH}/kubectl"
+sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
+rm kubectl
+
+kubectl version --client</pre></div><div class="note">kubectl must be within one minor version of the cluster. If the gap is two or more, use minikube's bundled kubectl instead: <code>minikube kubectl -- get pods -A</code>.</div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kubernetes.io/docs/tasks/tools/" target="_blank" rel="noopener">Install tools (kubectl)</a><a href="https://minikube.sigs.k8s.io/docs/handbook/kubectl/" target="_blank" rel="noopener">Using kubectl with minikube</a></div></div></div></section><section id="start"><h2>3. Start the cluster</h2><div class="step"><div class="hd"><span class="n">3.1</span><b>Start minikube</b><span class="badge solid">HOST MACHINE</span></div><div class="bd"><div class="cb"><pre>minikube start --driver=docker</pre></div><p>This creates a single-node cluster inside a Docker container and sets your kubectl context to <code>minikube</code>. The first start downloads images and takes a few minutes. To change resources, add <code>--cpus=2 --memory=4096</code>.</p><div class="note"><b>Expected:</b> the output ends with <code>Done! kubectl is now configured to use "minikube" cluster</code>.</div><div class="note">Seeing <code>The "docker" driver should not be used with root privileges</code>? Run as a normal user, not root or with sudo. To make Docker the default driver, run <code>minikube config set driver docker</code>.</div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://minikube.sigs.k8s.io/docs/start/" target="_blank" rel="noopener">minikube start</a><a href="https://minikube.sigs.k8s.io/docs/drivers/docker/" target="_blank" rel="noopener">Docker driver</a></div></div></div><div class="step"><div class="hd"><span class="n">3.2</span><b>Check the status</b><span class="badge">MINIKUBE CLUSTER</span></div><div class="bd"><div class="cb"><pre>minikube status
+kubectl get nodes
+kubectl get pods -A</pre></div><div class="note"><b>Expected:</b> <code>host</code>, <code>kubelet</code> and <code>apiserver</code> show <code>Running</code>, and the node <code>minikube</code> is <code>Ready</code>.</div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://minikube.sigs.k8s.io/docs/commands/status/" target="_blank" rel="noopener">minikube status</a></div></div></div></section><section id="app"><h2>4. Deploy a test app</h2><p class="lead">Confirms the cluster can run and expose a workload.</p><div class="step"><div class="hd"><span class="n">4.1</span><b>Create a deployment and service</b><span class="badge">MINIKUBE CLUSTER</span></div><div class="bd"><div class="cb"><pre>kubectl create deployment hello --image=nginx --replicas=2
+kubectl expose deployment hello --type=NodePort --port=80
+kubectl get pods,svc</pre></div><div class="note"><b>Expected:</b> two <code>hello</code> pods reach <code>Running</code>, and the service shows a NodePort.</div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://minikube.sigs.k8s.io/docs/handbook/deploying/" target="_blank" rel="noopener">Deploying applications</a></div></div></div><div class="step"><div class="hd"><span class="n">4.2</span><b>Open the app</b><span class="badge solid">HOST MACHINE</span></div><div class="bd"><div class="cb"><pre>minikube service hello --url
+curl "$(minikube service hello --url)"</pre></div><p>The second command should print the nginx welcome page. The address is a private Docker network address, reachable only from the machine running minikube. To reach it from another machine:</p><div class="cb"><pre>kubectl port-forward --address 0.0.0.0 svc/hello 8080:80</pre></div><p>On EC2, open TCP 8080 in the security group, then browse to <code>http://&lt;public-ip&gt;:8080</code>. Close the port again when you are done.</p><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://minikube.sigs.k8s.io/docs/handbook/accessing/" target="_blank" rel="noopener">Accessing apps</a></div></div></div><div class="step"><div class="hd"><span class="n">4.3</span><b>Clean up</b><span class="badge">MINIKUBE CLUSTER</span></div><div class="bd"><div class="cb"><pre>kubectl delete service,deployment hello</pre></div></div></div></section><section id="addons"><h2>5. Dashboard and add-ons</h2><div class="step"><div class="hd"><span class="n">5.1</span><b>Open the Dashboard</b><span class="badge solid">HOST MACHINE</span></div><div class="bd"><div class="cb"><pre>minikube dashboard --url</pre></div><p>The command enables the Dashboard and prints a URL on <code>127.0.0.1</code> with a port. Keep it running and open the URL in a browser on the same machine. No login token is needed.</p><div class="note">On a remote EC2 instance, tunnel that port from your laptop: <code>ssh -L &lt;port&gt;:127.0.0.1:&lt;port&gt; ubuntu@&lt;ec2-public-ip&gt;</code>, then open the same URL locally.</div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://minikube.sigs.k8s.io/docs/handbook/dashboard/" target="_blank" rel="noopener">Dashboard</a></div></div></div><div class="step"><div class="hd"><span class="n">5.2</span><b>Enable add-ons</b><span class="badge">MINIKUBE CLUSTER</span></div><div class="bd"><div class="cb"><pre>minikube addons list
+minikube addons enable metrics-server
+minikube addons enable ingress
+
+kubectl top nodes</pre></div><div class="note"><code>kubectl top nodes</code> can take a minute to return data after metrics-server starts.</div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://minikube.sigs.k8s.io/docs/handbook/addons/" target="_blank" rel="noopener">Add-ons</a></div></div></div></section><section id="multi"><h2>6. Optional: multi-node cluster</h2><p class="lead">Use a separate profile so your main cluster is not affected.</p><div class="step"><div class="hd"><span class="n">6.1</span><b>Start a 3-node cluster</b><span class="badge solid">HOST MACHINE</span></div><div class="bd"><div class="cb"><pre>minikube start --driver=docker --nodes=3 -p minikube-multi
+kubectl get nodes
+minikube profile list</pre></div><p><code>-p</code> sets the profile (cluster) name, and each profile gets its own kubectl context. Switch with <code>minikube profile &lt;name&gt;</code>. Delete it with <code>minikube delete -p minikube-multi</code>.</p><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://minikube.sigs.k8s.io/docs/tutorials/multi_node/" target="_blank" rel="noopener">Multi-node clusters</a><a href="https://minikube.sigs.k8s.io/docs/commands/profile/" target="_blank" rel="noopener">minikube profile</a></div></div></div></section><section id="manage"><h2>7. Stop and delete</h2><div class="step"><div class="hd"><span class="n">7.1</span><b>Stop, restart and delete</b><span class="badge solid">HOST MACHINE</span></div><div class="bd"><div class="cb"><pre>minikube stop          # stop the cluster, keep its state
+minikube start         # start it again
+
+minikube delete        # delete the default cluster
+minikube delete --all  # delete every profile and cached data</pre></div><div class="note warn"><code>minikube stop</code> keeps your workloads. <code>minikube delete</code> removes them permanently.</div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://minikube.sigs.k8s.io/docs/commands/stop/" target="_blank" rel="noopener">minikube stop</a><a href="https://minikube.sigs.k8s.io/docs/commands/delete/" target="_blank" rel="noopener">minikube delete</a></div></div></div></section><section id="trouble"><h2>8. Troubleshooting</h2><table><tr><th>Symptom</th><th>Cause and fix</th></tr><tr><td><code>permission denied</code> on the Docker socket</td><td>Your user is not in the docker group. Repeat step 1.2 and log in again.</td></tr><tr><td><code>docker driver should not be used with root</code></td><td>Run minikube as a normal user. Avoid <code>sudo minikube start</code>.</td></tr><tr><td>Insufficient CPU or memory error</td><td>The machine is too small. Use at least 2 CPUs and 2 GB free, for example a <code>t3.medium</code>.</td></tr><tr><td>Start hangs or fails after an earlier failed attempt</td><td>Reset and retry: <code>minikube delete</code>, then <code>minikube start --driver=docker --alsologtostderr</code>.</td></tr><tr><td><code>kubectl</code> shows the wrong cluster</td><td>Run <code>kubectl config use-context minikube</code> (or the profile name).</td></tr><tr><td>NodePort URL does not open from another machine</td><td>minikube's address is local to the host. Use <code>kubectl port-forward --address 0.0.0.0</code> as in step 4.2.</td></tr></table><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://minikube.sigs.k8s.io/docs/start/" target="_blank" rel="noopener">minikube start</a><a href="https://minikube.sigs.k8s.io/docs/" target="_blank" rel="noopener">minikube documentation</a></div></section><section id="refs"><h2>9. Official documentation</h2><table><tr><th>Topic</th><th>Link</th></tr><tr><td>Get started, install and start</td><td><a href="https://minikube.sigs.k8s.io/docs/start/" target="_blank" rel="noopener">minikube.sigs.k8s.io: start</a></td></tr><tr><td>Docker driver</td><td><a href="https://minikube.sigs.k8s.io/docs/drivers/docker/" target="_blank" rel="noopener">minikube.sigs.k8s.io: Docker driver</a></td></tr><tr><td>Using kubectl with minikube</td><td><a href="https://minikube.sigs.k8s.io/docs/handbook/kubectl/" target="_blank" rel="noopener">minikube.sigs.k8s.io: kubectl</a></td></tr><tr><td>Accessing apps</td><td><a href="https://minikube.sigs.k8s.io/docs/handbook/accessing/" target="_blank" rel="noopener">minikube.sigs.k8s.io: accessing</a></td></tr><tr><td>Dashboard</td><td><a href="https://minikube.sigs.k8s.io/docs/handbook/dashboard/" target="_blank" rel="noopener">minikube.sigs.k8s.io: dashboard</a></td></tr><tr><td>Add-ons</td><td><a href="https://minikube.sigs.k8s.io/docs/handbook/addons/" target="_blank" rel="noopener">minikube.sigs.k8s.io: add-ons</a></td></tr><tr><td>Multi-node clusters</td><td><a href="https://minikube.sigs.k8s.io/docs/tutorials/multi_node/" target="_blank" rel="noopener">minikube.sigs.k8s.io: multi-node</a></td></tr><tr><td>Docker Engine on Ubuntu</td><td><a href="https://docs.docker.com/engine/install/ubuntu/" target="_blank" rel="noopener">docs.docker.com: Ubuntu install</a></td></tr><tr><td>Install kubectl</td><td><a href="https://kubernetes.io/docs/tasks/tools/" target="_blank" rel="noopener">kubernetes.io: install tools</a></td></tr></table><div class="note">Commands follow the reference guide, corrected against current official instructions. Confirm the latest minikube version and flags on the pages above before relying on them.</div></section></main>
+</div>
+
+<div class="back-bottom"><a class="back" href="index.html">Back</a></div>
+<footer><div class="in">Minikube setup guide. Check the <a href="https://minikube.sigs.k8s.io/docs/" target="_blank" rel="noopener">official minikube documentation</a> for the latest changes.</div></footer>
+
+<script>
+document.querySelectorAll('.cb').forEach(function(box){
+  var b=document.createElement('button');
+  b.className='cp';b.type='button';b.textContent='Copy';
+  b.addEventListener('click',function(){
+    var t=box.querySelector('pre').innerText;
+    var done=function(){b.textContent='Copied';b.classList.add('ok');setTimeout(function(){b.textContent='Copy';b.classList.remove('ok')},1500)};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){})}
+    else{var r=document.createRange();r.selectNodeContents(box.querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');done()}
+  });
+  box.appendChild(b);
+});
+var tb=document.getElementById('theme');
+function setLabel(){var d=document.documentElement.getAttribute('data-theme')==='dark';tb.setAttribute('aria-label',d?'Switch to light theme':'Switch to dark theme');tb.setAttribute('aria-pressed',d?'true':'false')}
+tb.addEventListener('click',function(){var n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('kb-theme',n)}catch(e){}setLabel()});
+setLabel();
+var links=[].slice.call(document.querySelectorAll('#nav a'));
+var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+function spy(){var y=scrollY+120,i=0;secs.forEach(function(s,k){if(s.offsetTop<=y)i=k});links.forEach(function(a,k){a.classList.toggle('on',k===i)})}
+addEventListener('scroll',spy,{passive:true});spy();
+</script>
+</body>
+</html>
