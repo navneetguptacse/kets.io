@@ -1,125 +1,602 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KIND Cluster Setup Guide</title>
-<script>
-(function(){var t=null;try{t=localStorage.getItem("kb-theme")}catch(e){}
-if(t!=="dark"&&t!=="light"){t=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}
-document.documentElement.setAttribute("data-theme",t)})();
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light;--bg:#fff;--fg:#2b2b2b;--surf:#f4f4f4;--line:#c6c6c6;--line2:#e0e0e0;--mut:#525252;
---hbg:#2b2b2b;--hfg:#fff;--hmut:#c6c6c6;--cbg:#2b2b2b;--cfg:#f4f4f4;--thbg:#2b2b2b;--thfg:#fff;
---wbg:#2b2b2b;--wfg:#fff;--wcode:#444;--ring:#2b2b2b;
---sans:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;--mono:"Roboto Mono",Menlo,Consolas,monospace}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#2b2b2b;--fg:#f4f4f4;--surf:#353535;--line:#5a5a5a;--line2:#3f3f3f;--mut:#c6c6c6;
---hbg:#333;--hfg:#fff;--hmut:#c6c6c6;--cbg:#222;--cfg:#f4f4f4;--thbg:#454545;--thfg:#fff;
---wbg:#f4f4f4;--wfg:#2b2b2b;--wcode:#e0e0e0;--ring:#f4f4f4}
-*{box-sizing:border-box;border-radius:0!important}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;font:400 16px/1.6 var(--sans);color:var(--fg);background:var(--bg)}
-a{color:var(--fg)}
-a:focus-visible,button:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
-header{background:var(--hbg);color:var(--hfg);padding:56px 32px 40px;border-bottom:4px solid var(--hfg)}
-header .in{max-width:1200px;margin:0 auto;position:relative}
-header h1{font:300 clamp(34px,6vw,60px)/1.1 var(--sans);margin:12px 0 16px;letter-spacing:-.5px}
-header p{max-width:62ch;color:var(--hmut);margin:0}
-.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
-.badge{display:inline-block;font:500 12px/1 var(--mono);padding:6px 10px;border:1px solid var(--fg);background:var(--bg);color:var(--fg)}
-.badge.solid{background:var(--fg);color:var(--bg)}
-header .badge{border-color:var(--hfg);background:transparent;color:var(--hfg)}
-header .badge.solid{background:var(--hfg);color:var(--hbg)}
-#theme{position:absolute;top:0;right:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:transparent;color:var(--hfg);border:1px solid var(--hfg);cursor:pointer;padding:0}
-#theme:hover{background:var(--hfg);color:var(--hbg)}
-#theme svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:square}
-#theme .sun{display:none}
-:root[data-theme="dark"] #theme .sun{display:block}
-:root[data-theme="dark"] #theme .moon{display:none}
-header #theme:focus-visible{outline-color:var(--hfg)}
-.wrap{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:240px 1fr}
-nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;border-right:1px solid var(--line2);padding:24px 0}
-nav a{display:block;padding:8px 24px;font-size:14px;text-decoration:none;color:var(--mut);border-left:3px solid transparent}
-nav a:hover{background:var(--surf);color:var(--fg)}
-nav a.on{color:var(--fg);font-weight:600;border-left-color:var(--fg);background:var(--surf)}
-main{padding:16px 40px 80px;min-width:0}
-section{padding:40px 0;border-bottom:1px solid var(--line2)}
-h2{font:400 32px/1.2 var(--sans);margin:0 0 8px}
-h3{font:600 18px/1.3 var(--sans);margin:32px 0 8px}
-p{margin:8px 0;max-width:75ch}
-.lead{color:var(--mut)}
-.step{border:1px solid var(--line);margin:20px 0;background:var(--bg)}
-.step>.hd{display:flex;gap:12px;align-items:center;background:var(--surf);border-bottom:1px solid var(--line);padding:12px 16px;flex-wrap:wrap}
-.step>.hd b{font-weight:600}
-.step>.hd .n{background:var(--fg);color:var(--bg);font:500 13px/1 var(--mono);padding:6px 9px}
-.step>.bd{padding:4px 16px 16px}
-.ref{display:flex;gap:10px;align-items:baseline;border-left:4px solid var(--fg);background:var(--surf);padding:10px 14px;margin:14px 0 4px;font-size:14px;flex-wrap:wrap}
-.ref a{font-weight:500}
-.note{border:1px solid var(--line);border-left:4px solid var(--fg);padding:10px 14px;margin:14px 0;font-size:14px;background:var(--bg)}
-.note.warn{background:var(--wbg);color:var(--wfg);border-color:var(--wbg)}
-.note.warn code{background:var(--wcode);color:var(--wfg)}
-.note b{font-weight:600}
-code{font:400 .88em var(--mono);background:var(--surf);padding:2px 5px}
-.cb{position:relative;margin:12px 0;background:var(--cbg);border:1px solid var(--line)}
-.cb pre{margin:0;padding:16px 84px 16px 16px;overflow-x:auto;color:var(--cfg);font:400 13.5px/1.65 var(--mono)}
-.cb .cp{position:absolute;top:0;right:0;border:0;background:#f4f4f4;color:#2b2b2b;font:500 12px var(--mono);padding:8px 12px;cursor:pointer}
-.cb .cp:hover{background:#c6c6c6}
-.cb .cp.ok{background:#2b2b2b;color:#fff;outline:1px solid #fff;outline-offset:-1px}
-.cap{font:500 12px var(--mono);color:var(--mut);margin:16px 0 -6px}
-table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}
-th{background:var(--thbg);color:var(--thfg);text-align:left;font-weight:600;padding:10px 12px}
-td{border-bottom:1px solid var(--line2);padding:10px 12px;vertical-align:top}
-tr:nth-child(even) td{background:var(--surf)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:16px 0}
-.grid div{background:var(--bg);padding:16px}
-.grid b{display:block;margin:8px 0 4px}
-.grid span.d{font-size:14px;color:var(--mut)}
-footer{background:var(--hbg);color:var(--hmut);padding:32px;font-size:14px}
-footer .in{max-width:1200px;margin:0 auto}
-footer a{color:var(--hfg)}
-@media(max-width:900px){.wrap{display:block}nav{display:none}main{padding:8px 20px 60px}header{padding:40px 20px 32px}header h1{padding-right:56px}}
-@media print{nav,.cp,#theme{display:none}.wrap{display:block}.cb pre{white-space:pre-wrap}}
-.back{display:inline-block;margin:0 0 20px;font:500 13px var(--mono);color:var(--hfg);text-decoration:none;border:1px solid var(--hfg);padding:10px 14px}
-.back:hover{background:var(--hfg);color:var(--hbg)}
-.back-bottom{max-width:1200px;margin:0 auto;padding:0 40px 48px}
-.back-bottom .back{color:var(--fg);border-color:var(--fg);margin:0}
-.back-bottom .back:hover{background:var(--fg);color:var(--bg)}
-</style>
-</head>
-<body>
-<header><div class="in">
-<button id="theme" type="button" aria-label="Switch to dark theme" title="Toggle light / dark">
-<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
-<svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
-</button>
-<a class="back" href="index.html" aria-label="Back to index page">Back</a><br>
-<span class="badge solid">KIND v0.33.0</span>
-<h1>KIND cluster setup guide</h1>
-<p>Run Kubernetes in Docker. Create a multi-node cluster on one machine, add the Dashboard, and optionally switch to Calico networking. Every step links to the official documentation.</p>
-<div class="tags"><span class="badge">Kubernetes v1.35.1</span><span class="badge">Docker</span><span class="badge">kubectl</span><span class="badge">Calico v3.33.1</span></div>
-</div></header>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KIND Cluster Setup Guide</title>
+    <script>
+      (function () {
+        var t = null;
+        try {
+          t = localStorage.getItem("kb-theme");
+        } catch (e) {}
+        if (t !== "dark" && t !== "light") {
+          t =
+            window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #fff;
+        --fg: #2b2b2b;
+        --surf: #f4f4f4;
+        --line: #c6c6c6;
+        --line2: #e0e0e0;
+        --mut: #525252;
+        --hbg: #2b2b2b;
+        --hfg: #fff;
+        --hmut: #c6c6c6;
+        --cbg: #2b2b2b;
+        --cfg: #f4f4f4;
+        --thbg: #2b2b2b;
+        --thfg: #fff;
+        --wbg: #2b2b2b;
+        --wfg: #fff;
+        --wcode: #444;
+        --ring: #2b2b2b;
+        --sans: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+        --mono: "Roboto Mono", Menlo, Consolas, monospace;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #2b2b2b;
+        --fg: #f4f4f4;
+        --surf: #353535;
+        --line: #5a5a5a;
+        --line2: #3f3f3f;
+        --mut: #c6c6c6;
+        --hbg: #333;
+        --hfg: #fff;
+        --hmut: #c6c6c6;
+        --cbg: #222;
+        --cfg: #f4f4f4;
+        --thbg: #454545;
+        --thfg: #fff;
+        --wbg: #f4f4f4;
+        --wfg: #2b2b2b;
+        --wcode: #e0e0e0;
+        --ring: #f4f4f4;
+      }
+      * {
+        box-sizing: border-box;
+        border-radius: 0 !important;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 72px;
+      }
+      body {
+        margin: 0;
+        font: 400 16px/1.6 var(--sans);
+        color: var(--fg);
+        background: var(--bg);
+      }
+      a {
+        color: var(--fg);
+      }
+      a:focus-visible,
+      button:focus-visible {
+        outline: 3px solid var(--ring);
+        outline-offset: 2px;
+      }
+      header {
+        background: var(--hbg);
+        color: var(--hfg);
+        padding: 56px 32px 40px;
+        border-bottom: 4px solid var(--hfg);
+      }
+      header .in {
+        max-width: 1200px;
+        margin: 0 auto;
+        position: relative;
+      }
+      header h1 {
+        font: 300 clamp(34px, 6vw, 60px)/1.1 var(--sans);
+        margin: 12px 0 16px;
+        letter-spacing: -0.5px;
+      }
+      header p {
+        max-width: 62ch;
+        color: var(--hmut);
+        margin: 0;
+      }
+      .tags {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+      }
+      .badge {
+        display: inline-block;
+        font: 500 12px/1 var(--mono);
+        padding: 6px 10px;
+        border: 1px solid var(--fg);
+        background: var(--bg);
+        color: var(--fg);
+      }
+      .badge.solid {
+        background: var(--fg);
+        color: var(--bg);
+      }
+      header .badge {
+        border-color: var(--hfg);
+        background: transparent;
+        color: var(--hfg);
+      }
+      header .badge.solid {
+        background: var(--hfg);
+        color: var(--hbg);
+      }
+      #theme {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: transparent;
+        color: var(--hfg);
+        border: 1px solid var(--hfg);
+        cursor: pointer;
+        padding: 0;
+      }
+      #theme:hover {
+        background: var(--hfg);
+        color: var(--hbg);
+      }
+      #theme svg {
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: square;
+      }
+      #theme .sun {
+        display: none;
+      }
+      :root[data-theme="dark"] #theme .sun {
+        display: block;
+      }
+      :root[data-theme="dark"] #theme .moon {
+        display: none;
+      }
+      header #theme:focus-visible {
+        outline-color: var(--hfg);
+      }
+      .wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 240px 1fr;
+      }
+      nav {
+        position: sticky;
+        top: 0;
+        align-self: start;
+        height: 100vh;
+        overflow: auto;
+        border-right: 1px solid var(--line2);
+        padding: 24px 0;
+      }
+      nav a {
+        display: block;
+        padding: 8px 24px;
+        font-size: 14px;
+        text-decoration: none;
+        color: var(--mut);
+        border-left: 3px solid transparent;
+      }
+      nav a:hover {
+        background: var(--surf);
+        color: var(--fg);
+      }
+      nav a.on {
+        color: var(--fg);
+        font-weight: 600;
+        border-left-color: var(--fg);
+        background: var(--surf);
+      }
+      main {
+        padding: 16px 40px 80px;
+        min-width: 0;
+      }
+      section {
+        padding: 40px 0;
+        border-bottom: 1px solid var(--line2);
+      }
+      h2 {
+        font: 400 32px/1.2 var(--sans);
+        margin: 0 0 8px;
+      }
+      h3 {
+        font: 600 18px/1.3 var(--sans);
+        margin: 32px 0 8px;
+      }
+      p {
+        margin: 8px 0;
+        max-width: 75ch;
+      }
+      .lead {
+        color: var(--mut);
+      }
+      .step {
+        border: 1px solid var(--line);
+        margin: 20px 0;
+        background: var(--bg);
+      }
+      .step > .hd {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        background: var(--surf);
+        border-bottom: 1px solid var(--line);
+        padding: 12px 16px;
+        flex-wrap: wrap;
+      }
+      .step > .hd b {
+        font-weight: 600;
+      }
+      .step > .hd .n {
+        background: var(--fg);
+        color: var(--bg);
+        font: 500 13px/1 var(--mono);
+        padding: 6px 9px;
+      }
+      .step > .bd {
+        padding: 4px 16px 16px;
+      }
+      .ref {
+        display: flex;
+        gap: 10px;
+        align-items: baseline;
+        border-left: 4px solid var(--fg);
+        background: var(--surf);
+        padding: 10px 14px;
+        margin: 14px 0 4px;
+        font-size: 14px;
+        flex-wrap: wrap;
+      }
+      .ref a {
+        font-weight: 500;
+      }
+      .note {
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--fg);
+        padding: 10px 14px;
+        margin: 14px 0;
+        font-size: 14px;
+        background: var(--bg);
+      }
+      .note.warn {
+        background: var(--wbg);
+        color: var(--wfg);
+        border-color: var(--wbg);
+      }
+      .note.warn code {
+        background: var(--wcode);
+        color: var(--wfg);
+      }
+      .note b {
+        font-weight: 600;
+      }
+      code {
+        font: 400 0.88em var(--mono);
+        background: var(--surf);
+        padding: 2px 5px;
+      }
+      .cb {
+        position: relative;
+        margin: 12px 0;
+        background: var(--cbg);
+        border: 1px solid var(--line);
+      }
+      .cb pre {
+        margin: 0;
+        padding: 16px 84px 16px 16px;
+        overflow-x: auto;
+        color: var(--cfg);
+        font: 400 13.5px/1.65 var(--mono);
+      }
+      .cb .cp {
+        position: absolute;
+        top: 0;
+        right: 0;
+        border: 0;
+        background: #f4f4f4;
+        color: #2b2b2b;
+        font: 500 12px var(--mono);
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+      .cb .cp:hover {
+        background: #c6c6c6;
+      }
+      .cb .cp.ok {
+        background: #2b2b2b;
+        color: #fff;
+        outline: 1px solid #fff;
+        outline-offset: -1px;
+      }
+      .cap {
+        font: 500 12px var(--mono);
+        color: var(--mut);
+        margin: 16px 0 -6px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+        margin: 12px 0;
+      }
+      th {
+        background: var(--thbg);
+        color: var(--thfg);
+        text-align: left;
+        font-weight: 600;
+        padding: 10px 12px;
+      }
+      td {
+        border-bottom: 1px solid var(--line2);
+        padding: 10px 12px;
+        vertical-align: top;
+      }
+      tr:nth-child(even) td {
+        background: var(--surf);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1px;
+        background: var(--line);
+        border: 1px solid var(--line);
+        margin: 16px 0;
+      }
+      .grid div {
+        background: var(--bg);
+        padding: 16px;
+      }
+      .grid b {
+        display: block;
+        margin: 8px 0 4px;
+      }
+      .grid span.d {
+        font-size: 14px;
+        color: var(--mut);
+      }
+      footer {
+        background: var(--hbg);
+        color: var(--hmut);
+        padding: 32px;
+        font-size: 14px;
+      }
+      footer .in {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      footer a {
+        color: var(--hfg);
+      }
+      @media (max-width: 900px) {
+        .wrap {
+          display: block;
+        }
+        nav {
+          display: none;
+        }
+        main {
+          padding: 8px 20px 60px;
+        }
+        header {
+          padding: 40px 20px 32px;
+        }
+        header h1 {
+          padding-right: 56px;
+        }
+      }
+      @media print {
+        nav,
+        .cp,
+        #theme {
+          display: none;
+        }
+        .wrap {
+          display: block;
+        }
+        .cb pre {
+          white-space: pre-wrap;
+        }
+      }
+      .back {
+        display: inline-block;
+        margin: 0 0 20px;
+        font: 500 13px var(--mono);
+        color: var(--hfg);
+        text-decoration: none;
+        border: 1px solid var(--hfg);
+        padding: 10px 14px;
+      }
+      .back:hover {
+        background: var(--hfg);
+        color: var(--hbg);
+      }
+      .back-bottom {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 40px 48px;
+      }
+      .back-bottom .back {
+        color: var(--fg);
+        border-color: var(--fg);
+        margin: 0;
+      }
+      .back-bottom .back:hover {
+        background: var(--fg);
+        color: var(--bg);
+      }
+    </style>
+    <link rel="stylesheet" href="theme.css" />
+  </head>
+  <body>
+    <header>
+      <div class="in">
+        <button
+          id="theme"
+          type="button"
+          aria-label="Switch to dark theme"
+          title="Toggle light / dark"
+        >
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" />
+          </svg>
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"
+            />
+          </svg>
+        </button>
+        <a class="back" href="index.html" aria-label="Back to index page">Back</a><br />
+        <span class="badge solid">KIND v0.33.0</span>
+        <h1>KIND cluster setup guide</h1>
+        <p>
+          Run Kubernetes in Docker. Create a multi-node cluster on one machine, explore a web UI,
+          and optionally switch to Calico networking. Every step links to the official
+          documentation.
+        </p>
+        <div class="tags">
+          <span class="badge">Kubernetes v1.35.8</span><span class="badge">Docker</span
+          ><span class="badge">kubectl</span><span class="badge">Calico v3.33.1</span>
+        </div>
+      </div>
+    </header>
 
-<div class="wrap">
-<nav id="nav" aria-label="Sections">
-<a href="#overview">Overview</a><a href="#prereq">1. Prerequisites</a><a href="#install">2. Install kind</a><a href="#cluster">3. Create cluster</a><a href="#access">4. Access cluster</a><a href="#dashboard">5. Dashboard</a><a href="#calico">6. Calico (optional)</a><a href="#delete">7. Delete cluster</a><a href="#notes">8. Notes</a><a href="#trouble">9. Troubleshooting</a><a href="#refs">10. Official docs</a>
-</nav>
+    <div class="wrap">
+      <nav id="nav" aria-label="Sections">
+        <a href="#overview">Overview</a><a href="#prereq">1. Prerequisites</a
+        ><a href="#install">2. Install kind</a><a href="#cluster">3. Create cluster</a
+        ><a href="#access">4. Access cluster</a><a href="#dashboard">5. Web UI</a
+        ><a href="#calico">6. Calico (optional)</a><a href="#delete">7. Delete cluster</a
+        ><a href="#notes">8. Notes</a><a href="#trouble">9. Troubleshooting</a
+        ><a href="#refs">10. Official docs</a>
+      </nav>
 
-<main><section id="overview"><h2>Overview</h2><p class="lead">kind runs each Kubernetes node as a Docker container, so a multi-node cluster starts in a couple of minutes on one machine. It suits learning, testing and CI. It is not for production.</p><div class="grid">
-<div><span class="badge solid">HOST MACHINE</span><b>Install tools</b><span class="d">Docker, kind and kubectl.</span></div>
-<div><span class="badge">KIND CLUSTER</span><b>Create and use</b><span class="d">One control plane and two workers from a config file.</span></div>
-<div><span class="badge">ADD-ONS</span><b>Dashboard and Calico</b><span class="d">Web UI, and an optional cluster that uses Calico networking.</span></div>
-</div>
-<h3>Versions used in this guide</h3>
-<table><tr><th>Component</th><th>Version</th></tr>
-<tr><td>kind</td><td>v0.33.0</td></tr>
-<tr><td>Node image</td><td><code>kindest/node:v1.35.1</code></td></tr>
-<tr><td>kubectl</td><td>v1.35.1 (kept within one minor version of the cluster)</td></tr>
-<tr><td>Calico (optional)</td><td>v3.33.1</td></tr>
-<tr><td>Dashboard</td><td>v2.7.0</td></tr></table>
-<div class="note"><b>Match kind and node image.</b> A node image only works reliably with the kind release it was built for. The release notes of each kind release list the supported images. If <code>kind create cluster</code> fails with a containerd or snapshotter error, switch the <code>image:</code> lines to a tag from the release notes of the kind version you installed.</div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kind.sigs.k8s.io/docs/user/quick-start/" target="_blank" rel="noopener">kind quick start</a><a href="https://github.com/kubernetes-sigs/kind/releases" target="_blank" rel="noopener">kind releases and node images</a></div></section><section id="prereq"><h2>1. Prerequisites</h2><p class="lead">Docker is the only hard requirement. Run these steps on your Linux machine or EC2 instance.</p><table><tr><th>Requirement</th><th>Value</th></tr><tr><td>OS</td><td>Ubuntu 22.04 or 24.04 (also works on macOS and Windows with Docker Desktop)</td></tr><tr><td>Resources</td><td>2 vCPU and 4 GB RAM minimum for 3 nodes, 8 GB recommended</td></tr><tr><td>Access</td><td><code>sudo</code> and internet access</td></tr></table><div class="step"><div class="hd"><span class="n">1.1</span><b>Install Docker Engine</b><span class="badge solid">HOST MACHINE</span></div><div class="bd"><div class="cb"><pre>sudo apt-get update
+      <main>
+        <section id="overview">
+          <h2>Overview</h2>
+          <p class="lead">
+            kind runs each Kubernetes node as a Docker container, so a multi-node cluster starts in
+            a couple of minutes on one machine. It suits learning, testing and CI. It is not for
+            production.
+          </p>
+          <div class="grid">
+            <div>
+              <span class="badge solid">HOST MACHINE</span><b>Install tools</b
+              ><span class="d">Docker, kind and kubectl.</span>
+            </div>
+            <div>
+              <span class="badge">KIND CLUSTER</span><b>Create and use</b
+              ><span class="d">One control plane and two workers from a config file.</span>
+            </div>
+            <div>
+              <span class="badge">ADD-ONS</span><b>Web UI and Calico</b
+              ><span class="d">Web UI, and an optional cluster that uses Calico networking.</span>
+            </div>
+          </div>
+          <h3>Versions used in this guide</h3>
+          <table>
+            <tr>
+              <th>Component</th>
+              <th>Version</th>
+            </tr>
+            <tr>
+              <td>kind</td>
+              <td>v0.33.0</td>
+            </tr>
+            <tr>
+              <td>Node image</td>
+              <td><code>kindest/node:v1.35.8</code></td>
+            </tr>
+            <tr>
+              <td>kubectl</td>
+              <td>v1.35.8 (kept within one minor version of the cluster)</td>
+            </tr>
+            <tr>
+              <td>Calico (optional)</td>
+              <td>v3.33.1</td>
+            </tr>
+            <tr>
+              <td>Web UI</td>
+              <td>Optional Headlamp</td>
+            </tr>
+          </table>
+          <div class="note">
+            <b>Match kind and node image.</b> A node image only works reliably with the kind release
+            it was built for. The release notes of each kind release list the supported images. If
+            <code>kind create cluster</code> fails with a containerd or snapshotter error, switch
+            the <code>image:</code> lines to a tag from the release notes of the kind version you
+            installed.
+          </div>
+          <div class="ref">
+            <span class="badge solid">OFFICIAL DOC</span
+            ><a
+              href="https://kind.sigs.k8s.io/docs/user/quick-start/"
+              target="_blank"
+              rel="noopener"
+              >kind quick start</a
+            ><a
+              href="https://github.com/kubernetes-sigs/kind/releases"
+              target="_blank"
+              rel="noopener"
+              >kind releases and node images</a
+            >
+          </div>
+        </section>
+        <section id="prereq">
+          <h2>1. Prerequisites</h2>
+          <p class="lead">
+            Docker is the only hard requirement. Run these steps on your Linux machine or EC2
+            instance.
+          </p>
+          <table>
+            <tr>
+              <th>Requirement</th>
+              <th>Value</th>
+            </tr>
+            <tr>
+              <td>OS</td>
+              <td>Ubuntu 22.04 or 24.04 (also works on macOS and Windows with Docker Desktop)</td>
+            </tr>
+            <tr>
+              <td>Resources</td>
+              <td>2 vCPU and 4 GB RAM minimum for 3 nodes, 8 GB recommended</td>
+            </tr>
+            <tr>
+              <td>Access</td>
+              <td><code>sudo</code> and internet access</td>
+            </tr>
+          </table>
+          <div class="step">
+            <div class="hd">
+              <span class="n">1.1</span><b>Install Docker Engine</b
+              ><span class="badge solid">HOST MACHINE</span>
+            </div>
+            <div class="bd">
+              <div class="cb">
+                <pre>
+sudo apt-get update
 sudo apt-get install -y ca-certificates curl
 sudo install -m 0755 -d /etc/apt/keyrings
 sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
@@ -129,59 +606,276 @@ echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.
 
 sudo apt-get update
 sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-sudo systemctl enable --now docker</pre></div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://docs.docker.com/engine/install/ubuntu/" target="_blank" rel="noopener">Docker Engine on Ubuntu</a></div></div></div><div class="step"><div class="hd"><span class="n">1.2</span><b>Run Docker without sudo</b><span class="badge solid">HOST MACHINE</span></div><div class="bd"><div class="cb"><pre>sudo usermod -aG docker $USER
+sudo systemctl enable --now docker</pre>
+              </div>
+              <div class="ref">
+                <span class="badge solid">OFFICIAL DOC</span
+                ><a
+                  href="https://docs.docker.com/engine/install/ubuntu/"
+                  target="_blank"
+                  rel="noopener"
+                  >Docker Engine on Ubuntu</a
+                >
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="hd">
+              <span class="n">1.2</span><b>Run Docker without sudo</b
+              ><span class="badge solid">HOST MACHINE</span>
+            </div>
+            <div class="bd">
+              <div class="cb">
+                <pre>
+sudo usermod -aG docker $USER
 newgrp docker
 
-docker run --rm hello-world</pre></div><div class="note"><b>Expected:</b> the last command prints <code>Hello from Docker!</code>. If you still get <code>permission denied</code>, log out and log in again.</div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://docs.docker.com/engine/install/linux-postinstall/" target="_blank" rel="noopener">Docker post-install steps</a></div></div></div></section><section id="install"><h2>2. Install kind and kubectl</h2><p class="lead">Install both tools from their official release downloads.</p><div class="step"><div class="hd"><span class="n">2.1</span><b>Install kind</b><span class="badge solid">HOST MACHINE</span></div><div class="bd"><div class="cb"><pre>ARCH=$(dpkg --print-architecture)   # amd64 or arm64
+docker run --rm hello-world</pre>
+              </div>
+              <div class="note">
+                <b>Expected:</b> the last command prints <code>Hello from Docker!</code>. If you
+                still get <code>permission denied</code>, log out and log in again.
+              </div>
+              <div class="note warn">
+                Membership in the docker group grants root-level privileges. Grant it only to
+                trusted users.
+              </div>
+              <div class="ref">
+                <span class="badge solid">OFFICIAL DOC</span
+                ><a
+                  href="https://docs.docker.com/engine/install/linux-postinstall/"
+                  target="_blank"
+                  rel="noopener"
+                  >Docker post-install steps</a
+                >
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="install">
+          <h2>2. Install kind and kubectl</h2>
+          <p class="lead">Install both tools from their official release downloads.</p>
+          <div class="step">
+            <div class="hd">
+              <span class="n">2.1</span><b>Install kind</b
+              ><span class="badge solid">HOST MACHINE</span>
+            </div>
+            <div class="bd">
+              <div class="cb">
+                <pre>
+ARCH=$(dpkg --print-architecture)   # amd64 or arm64
 curl -fsSLo ./kind "https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-${ARCH}"
 chmod +x ./kind
 sudo mv ./kind /usr/local/bin/kind
 
-kind version</pre></div><div class="note"><b>Expected:</b> <code>kind v0.33.0 ...</code> is printed.</div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kind.sigs.k8s.io/docs/user/quick-start/#installation" target="_blank" rel="noopener">Installing kind</a></div></div></div><div class="step"><div class="hd"><span class="n">2.2</span><b>Install kubectl</b><span class="badge solid">HOST MACHINE</span></div><div class="bd"><p>The version is pinned to the node image, so kubectl stays within the supported one-minor-version skew.</p><div class="cb"><pre>ARCH=$(dpkg --print-architecture)
-curl -fsSLO "https://dl.k8s.io/release/v1.35.1/bin/linux/${ARCH}/kubectl"
+kind version</pre>
+              </div>
+              <div class="note"><b>Expected:</b> <code>kind v0.33.0 ...</code> is printed.</div>
+              <div class="ref">
+                <span class="badge solid">OFFICIAL DOC</span
+                ><a
+                  href="https://kind.sigs.k8s.io/docs/user/quick-start/#installation"
+                  target="_blank"
+                  rel="noopener"
+                  >Installing kind</a
+                >
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="hd">
+              <span class="n">2.2</span><b>Install kubectl</b
+              ><span class="badge solid">HOST MACHINE</span>
+            </div>
+            <div class="bd">
+              <p>
+                The version is pinned to the node image, so kubectl stays within the supported
+                one-minor-version skew.
+              </p>
+              <div class="cb">
+                <pre>
+ARCH=$(dpkg --print-architecture)
+curl -fsSLO "https://dl.k8s.io/release/v1.35.8/bin/linux/${ARCH}/kubectl"
 sudo install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
 rm kubectl
 
-kubectl version --client</pre></div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kubernetes.io/docs/tasks/tools/" target="_blank" rel="noopener">Install tools (kubectl)</a></div></div></div></section><section id="cluster"><h2>3. Create the kind cluster</h2><p class="lead">A three-node cluster with the default networking (kindnet).</p><div class="step"><div class="hd"><span class="n">3.1</span><b>Write kind-config.yaml</b><span class="badge solid">HOST MACHINE</span></div><div class="bd"><div class="cb"><pre>cat &gt; kind-config.yaml &lt;&lt;EOF
+kubectl version --client</pre>
+              </div>
+              <div class="ref">
+                <span class="badge solid">OFFICIAL DOC</span
+                ><a href="https://kubernetes.io/docs/tasks/tools/" target="_blank" rel="noopener"
+                  >Install tools (kubectl)</a
+                >
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="cluster">
+          <h2>3. Create the kind cluster</h2>
+          <p class="lead">A three-node cluster with the default networking (kindnet).</p>
+          <div class="step">
+            <div class="hd">
+              <span class="n">3.1</span><b>Write kind-config.yaml</b
+              ><span class="badge solid">HOST MACHINE</span>
+            </div>
+            <div class="bd">
+              <div class="cb">
+                <pre>
+cat &gt; kind-config.yaml &lt;&lt;EOF
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 nodes:
   - role: control-plane
-    image: kindest/node:v1.35.1
+    image: kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0
   - role: worker
-    image: kindest/node:v1.35.1
+    image: kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0
   - role: worker
-    image: kindest/node:v1.35.1
-EOF</pre></div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kind.sigs.k8s.io/docs/user/configuration/" target="_blank" rel="noopener">kind configuration</a></div></div></div><div class="step"><div class="hd"><span class="n">3.2</span><b>Create the cluster</b><span class="badge solid">HOST MACHINE</span></div><div class="bd"><div class="cb"><pre>kind create cluster --config kind-config.yaml --name tws-kind-cluster</pre></div><div class="note"><b>Expected:</b> the output ends with <code>Have a nice day!</code>. The first run downloads the node image and takes a few minutes. kind also switches your kubectl context to <code>kind-tws-kind-cluster</code>.</div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kind.sigs.k8s.io/docs/user/quick-start/" target="_blank" rel="noopener">kind quick start</a></div></div></div><div class="step"><div class="hd"><span class="n">3.3</span><b>Verify the cluster</b><span class="badge">KIND CLUSTER</span></div><div class="bd"><div class="cb"><pre>kubectl get nodes
-kubectl cluster-info --context kind-tws-kind-cluster</pre></div><div class="note"><b>Expected:</b> three nodes (<code>tws-kind-cluster-control-plane</code> and two <code>-worker</code> nodes) all <code>Ready</code>. The API server address is on <code>127.0.0.1</code>.</div></div></div></section><section id="access"><h2>4. Access the cluster</h2><p class="lead">Every kind cluster is a Docker container set plus a kubectl context.</p><div class="step"><div class="hd"><span class="n">4.1</span><b>Inspect and switch clusters</b><span class="badge">KIND CLUSTER</span></div><div class="bd"><div class="cb"><pre>kind get clusters
+    image: kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0
+EOF</pre>
+              </div>
+              <div class="ref">
+                <span class="badge solid">OFFICIAL DOC</span
+                ><a
+                  href="https://kind.sigs.k8s.io/docs/user/configuration/"
+                  target="_blank"
+                  rel="noopener"
+                  >kind configuration</a
+                >
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="hd">
+              <span class="n">3.2</span><b>Create the cluster</b
+              ><span class="badge solid">HOST MACHINE</span>
+            </div>
+            <div class="bd">
+              <div class="cb">
+                <pre>kind create cluster --config kind-config.yaml --name tws-kind-cluster</pre>
+              </div>
+              <div class="note">
+                <b>Expected:</b> the output ends with <code>Have a nice day!</code>. The first run
+                downloads the node image and takes a few minutes. kind also switches your kubectl
+                context to <code>kind-tws-kind-cluster</code>.
+              </div>
+              <div class="ref">
+                <span class="badge solid">OFFICIAL DOC</span
+                ><a
+                  href="https://kind.sigs.k8s.io/docs/user/quick-start/"
+                  target="_blank"
+                  rel="noopener"
+                  >kind quick start</a
+                >
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="hd">
+              <span class="n">3.3</span><b>Verify the cluster</b
+              ><span class="badge">KIND CLUSTER</span>
+            </div>
+            <div class="bd">
+              <div class="cb">
+                <pre>
+kubectl get nodes
+kubectl cluster-info --context kind-tws-kind-cluster</pre>
+              </div>
+              <div class="note">
+                <b>Expected:</b> three nodes (<code>tws-kind-cluster-control-plane</code> and two
+                <code>-worker</code> nodes) all <code>Ready</code>. The API server address is on
+                <code>127.0.0.1</code>.
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="access">
+          <h2>4. Access the cluster</h2>
+          <p class="lead">Every kind cluster is a Docker container set plus a kubectl context.</p>
+          <div class="step">
+            <div class="hd">
+              <span class="n">4.1</span><b>Inspect and switch clusters</b
+              ><span class="badge">KIND CLUSTER</span>
+            </div>
+            <div class="bd">
+              <div class="cb">
+                <pre>
+kind get clusters
 kubectl config get-contexts
 kubectl config use-context kind-tws-kind-cluster
 
 kubectl get pods -A
-docker ps</pre></div><p><code>docker ps</code> shows one container per node. The context name is always <code>kind-&lt;cluster-name&gt;</code>.</p></div></div></section><section id="dashboard"><h2>5. Kubernetes Dashboard</h2><p class="lead">A web UI for the cluster. Run these steps against the cluster from section 3.</p><div class="step"><div class="hd"><span class="n">5.1</span><b>Deploy the Dashboard</b><span class="badge">KIND CLUSTER</span></div><div class="bd"><div class="cb"><pre>kubectl apply -f https://raw.githubusercontent.com/kubernetes/dashboard/v2.7.0/aio/deploy/recommended.yaml
-
-kubectl -n kubernetes-dashboard get pods</pre></div><div class="note"><b>Expected:</b> the <code>kubernetes-dashboard</code> and <code>dashboard-metrics-scraper</code> pods become <code>Running</code>.</div><div class="note"><b>Version note:</b> v2.7.0 is the last release of the classic manifest install. Newer Dashboard releases are installed with Helm. v2.7.0 still works for local learning clusters.</div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://github.com/kubernetes/dashboard" target="_blank" rel="noopener">Kubernetes Dashboard project</a></div></div></div><div class="step"><div class="hd"><span class="n">5.2</span><b>Create an admin user</b><span class="badge">KIND CLUSTER</span></div><div class="bd"><div class="cb"><pre>cat &gt; dashboard-admin-user.yml &lt;&lt;EOF
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  name: admin-user
-  namespace: kubernetes-dashboard
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: ClusterRoleBinding
-metadata:
-  name: admin-user
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: cluster-admin
-subjects:
-- kind: ServiceAccount
-  name: admin-user
-  namespace: kubernetes-dashboard
-EOF
-
-kubectl apply -f dashboard-admin-user.yml</pre></div><div class="note warn">This binds the <code>cluster-admin</code> role. That is fine for a local kind cluster. Never do this on a shared or production cluster.</div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://github.com/kubernetes/dashboard/blob/master/docs/user/access-control/creating-sample-user.md" target="_blank" rel="noopener">Creating a sample user</a></div></div></div><div class="step"><div class="hd"><span class="n">5.3</span><b>Get a login token</b><span class="badge">KIND CLUSTER</span></div><div class="bd"><div class="cb"><pre>kubectl -n kubernetes-dashboard create token admin-user</pre></div><p>Copy the token. It expires after one hour by default. Add <code>--duration=24h</code> for a longer one, or run the command again for a new token.</p></div></div><div class="step"><div class="hd"><span class="n">5.4</span><b>Open the Dashboard</b><span class="badge solid">HOST MACHINE</span><span class="badge">KIND CLUSTER</span></div><div class="bd"><div class="cb"><pre>kubectl proxy</pre></div><p>Keep this terminal open, then open the URL below in your browser and sign in with the token.</p><div class="cb"><pre>http://localhost:8001/api/v1/namespaces/kubernetes-dashboard/services/https:kubernetes-dashboard:/proxy/</pre></div><div class="note">Running kind on a remote EC2 instance? <code>kubectl proxy</code> only listens on that machine. From your laptop, use an SSH tunnel: <code>ssh -L 8001:localhost:8001 ubuntu@&lt;ec2-public-ip&gt;</code>, then open the URL on your laptop.</div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kubernetes.io/docs/reference/kubectl/generated/kubectl_proxy/" target="_blank" rel="noopener">kubectl proxy</a></div></div></div></section><section id="calico"><h2>6. Optional: use Calico networking</h2><p class="lead">Calico replaces the default kind CNI and adds network policy support. This needs a new cluster, because the default CNI must be disabled when the cluster is created.</p><div class="note">Use a <b>different cluster name</b> so it does not clash with <code>tws-kind-cluster</code>. Delete the first cluster if your machine is short of memory.</div><div class="step"><div class="hd"><span class="n">6.1</span><b>Write a config without the default CNI</b><span class="badge solid">HOST MACHINE</span></div><div class="bd"><div class="cb"><pre>cat &gt; kind-calico-config.yaml &lt;&lt;EOF
+docker ps</pre>
+              </div>
+              <p>
+                <code>docker ps</code> shows one container per node. The context name is always
+                <code>kind-&lt;cluster-name&gt;</code>.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section id="dashboard">
+          <h2>5. Cluster web UI</h2>
+          <p class="lead">
+            Kubernetes Dashboard is archived and no longer maintained. For a maintained alternative,
+            the project recommends Headlamp.
+          </p>
+          <div class="step">
+            <div class="hd">
+              <span class="n">5.1</span><b>Explore Headlamp</b><span class="badge">OPTIONAL</span>
+            </div>
+            <div class="bd">
+              <p>
+                Use the
+                <a
+                  href="https://headlamp.dev/docs/latest/installation/"
+                  target="_blank"
+                  rel="noopener"
+                  >Headlamp installation guide</a
+                >
+                to choose the desktop app or an in-cluster installation. Follow its authentication
+                and access-control instructions for your environment.
+              </p>
+              <div class="note warn">
+                Do not expose a cluster UI publicly or grant cluster-admin access as a shortcut. Use
+                appropriate authentication and least-privilege access.
+              </div>
+              <div class="ref">
+                <span class="badge solid">OFFICIAL DOC</span
+                ><a
+                  href="https://github.com/kubernetes-retired/dashboard"
+                  target="_blank"
+                  rel="noopener"
+                  >Dashboard archive</a
+                ><a
+                  href="https://headlamp.dev/docs/latest/installation/"
+                  target="_blank"
+                  rel="noopener"
+                  >Headlamp installation</a
+                >
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="calico">
+          <h2>6. Optional: use Calico networking</h2>
+          <p class="lead">
+            Calico replaces the default kind CNI and adds network policy support. This needs a new
+            cluster, because the default CNI must be disabled when the cluster is created.
+          </p>
+          <div class="note">
+            Use a <b>different cluster name</b> so it does not clash with
+            <code>tws-kind-cluster</code>. Delete the first cluster if your machine is short of
+            memory.
+          </div>
+          <div class="step">
+            <div class="hd">
+              <span class="n">6.1</span><b>Write a config without the default CNI</b
+              ><span class="badge solid">HOST MACHINE</span>
+            </div>
+            <div class="bd">
+              <div class="cb">
+                <pre>
+cat &gt; kind-calico-config.yaml &lt;&lt;EOF
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 networking:
@@ -189,46 +883,383 @@ networking:
   podSubnet: 192.168.0.0/16
 nodes:
   - role: control-plane
-    image: kindest/node:v1.35.1
+    image: kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0
   - role: worker
-    image: kindest/node:v1.35.1
+    image: kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0
   - role: worker
-    image: kindest/node:v1.35.1
-EOF</pre></div><p><code>disableDefaultCNI: true</code> turns off kindnet. <code>podSubnet: 192.168.0.0/16</code> matches Calico's default pool.</p><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kind.sigs.k8s.io/docs/user/configuration/#networking" target="_blank" rel="noopener">kind networking options</a></div></div></div><div class="step"><div class="hd"><span class="n">6.2</span><b>Create the cluster</b><span class="badge solid">HOST MACHINE</span></div><div class="bd"><div class="cb"><pre>kind create cluster --config kind-calico-config.yaml --name tws-kind-calico
-kubectl get nodes</pre></div><div class="note"><b>Expected:</b> all nodes show <code>NotReady</code>. That is correct until Calico is installed.</div></div></div><div class="step"><div class="hd"><span class="n">6.3</span><b>Install Calico</b><span class="badge">KIND CLUSTER</span></div><div class="bd"><div class="cb"><pre>kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/tigera-operator.yaml
-kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/custom-resources.yaml</pre></div><div class="note">Use <code>kubectl create</code>, not <code>apply</code>. The operator manifest contains CRDs too large for apply's annotation.</div><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://docs.tigera.io/calico/latest/getting-started/kubernetes/kind" target="_blank" rel="noopener">Calico on kind</a></div></div></div><div class="step"><div class="hd"><span class="n">6.4</span><b>Wait until Calico is ready</b><span class="badge">KIND CLUSTER</span></div><div class="bd"><div class="cb"><pre>kubectl get pods -n calico-system -w     # Ctrl+C when all are Running
+    image: kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0
+EOF</pre>
+              </div>
+              <p>
+                <code>disableDefaultCNI: true</code> turns off kindnet.
+                <code>podSubnet: 192.168.0.0/16</code> matches Calico's default pool.
+              </p>
+              <div class="ref">
+                <span class="badge solid">OFFICIAL DOC</span
+                ><a
+                  href="https://kind.sigs.k8s.io/docs/user/configuration/#networking"
+                  target="_blank"
+                  rel="noopener"
+                  >kind networking options</a
+                >
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="hd">
+              <span class="n">6.2</span><b>Create the cluster</b
+              ><span class="badge solid">HOST MACHINE</span>
+            </div>
+            <div class="bd">
+              <div class="cb">
+                <pre>
+kind create cluster --config kind-calico-config.yaml --name tws-kind-calico
+kubectl get nodes</pre>
+              </div>
+              <div class="note">
+                <b>Expected:</b> all nodes show <code>NotReady</code>. That is correct until Calico
+                is installed.
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="hd">
+              <span class="n">6.3</span><b>Install Calico</b><span class="badge">KIND CLUSTER</span>
+            </div>
+            <div class="bd">
+              <div class="cb">
+                <pre>
+kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/v3_projectcalico_org-v1beta1.yaml
+kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/tigera-operator.yaml
+kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.33.1/manifests/custom-resources.yaml</pre>
+              </div>
+              <div class="note">
+                Use <code>kubectl create</code>, not <code>apply</code>. The CRD bundle can exceed
+                the annotation size limit with apply. The v1beta1 CRDs are for Kubernetes 1.35;
+                follow the Calico documentation if using another version.
+              </div>
+              <div class="ref">
+                <span class="badge solid">OFFICIAL DOC</span
+                ><a
+                  href="https://docs.tigera.io/calico/latest/getting-started/kubernetes/kind"
+                  target="_blank"
+                  rel="noopener"
+                  >Calico on kind</a
+                >
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="hd">
+              <span class="n">6.4</span><b>Wait until Calico is ready</b
+              ><span class="badge">KIND CLUSTER</span>
+            </div>
+            <div class="bd">
+              <div class="cb">
+                <pre>
+kubectl get pods -n calico-system -w     # Ctrl+C when all are Running
 kubectl get tigerastatus
-kubectl get nodes</pre></div><div class="note"><b>Expected:</b> <code>tigerastatus</code> shows <code>AVAILABLE True</code> for <code>calico</code> and <code>apiserver</code>, and all nodes turn <code>Ready</code> within a few minutes.</div></div></div></section><section id="delete"><h2>7. Delete the cluster</h2><p class="lead">Use the same name you created the cluster with.</p><div class="step"><div class="hd"><span class="n">7.1</span><b>Delete clusters</b><span class="badge solid">HOST MACHINE</span></div><div class="bd"><div class="cb"><pre>kind get clusters
+kubectl get nodes</pre>
+              </div>
+              <div class="note">
+                <b>Expected:</b> <code>tigerastatus</code> shows <code>AVAILABLE True</code> for
+                <code>calico</code>, and all nodes turn <code>Ready</code> within a few minutes.
+              </div>
+            </div>
+          </div>
+        </section>
+        <section id="delete">
+          <h2>7. Delete the cluster</h2>
+          <p class="lead">Use the same name you created the cluster with.</p>
+          <div class="step">
+            <div class="hd">
+              <span class="n">7.1</span><b>Delete clusters</b
+              ><span class="badge solid">HOST MACHINE</span>
+            </div>
+            <div class="bd">
+              <div class="cb">
+                <pre>
+kind get clusters
 kind delete cluster --name tws-kind-cluster
 kind delete cluster --name tws-kind-calico
 
 # remove every kind cluster
-kind delete clusters --all</pre></div><p>The reference deleted <code>my-kind-cluster</code>, which does not match the cluster created in section 3. The name must match, otherwise nothing is deleted.</p></div></div></section><section id="notes"><h2>8. Notes</h2><p class="lead"></p><table><tr><th>Topic</th><th>Detail</th></tr><tr><td>Multiple clusters</td><td>kind supports many clusters at once. Give each a unique <code>--name</code>. Each gets its own kubectl context.</td></tr><tr><td>Kubernetes version</td><td>Change the <code>image:</code> tag in the config. Use tags from the kind release notes.</td></tr><tr><td>Ephemeral</td><td>kind clusters are for development. They can break when Docker or the host restarts, and the data is lost when the cluster is deleted.</td></tr><tr><td>Exposing apps</td><td>Node ports are inside Docker. Add <code>extraPortMappings</code> to the config, or use <code>kubectl port-forward</code>.</td></tr></table><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kind.sigs.k8s.io/docs/user/known-issues/" target="_blank" rel="noopener">kind known issues</a><a href="https://kind.sigs.k8s.io/docs/user/configuration/#extra-port-mappings" target="_blank" rel="noopener">Exposing ports with extraPortMappings</a></div></section><section id="trouble"><h2>9. Troubleshooting</h2><p class="lead"></p><table><tr><th>Symptom</th><th>Cause and fix</th></tr><tr><td><code>permission denied</code> on the Docker socket</td><td>Your user is not in the docker group. Repeat step 1.2 and log in again.</td></tr><tr><td><code>failed to detect containerd snapshotter</code> or node fails to start</td><td>The node image does not match the kind version. Use an image from the release notes of your kind release.</td></tr><tr><td><code>too many open files</code> and nodes crash</td><td>Raise the inotify limits: <code>sudo sysctl fs.inotify.max_user_watches=524288 fs.inotify.max_user_instances=512</code>. Persist them in <code>/etc/sysctl.d/99-kind.conf</code>.</td></tr><tr><td>Nodes stay <code>NotReady</code> on the Calico cluster</td><td>Calico is not installed or not ready yet. Check <code>kubectl get pods -n calico-system</code> and <code>kubectl get tigerastatus</code>.</td></tr><tr><td>Dashboard URL returns an error</td><td>Check that <code>kubectl proxy</code> is still running and the Dashboard pods are <code>Running</code>.</td></tr><tr><td>kubectl talks to the wrong cluster</td><td>Run <code>kubectl config use-context kind-&lt;name&gt;</code>.</td></tr></table><div class="ref"><span class="badge solid">OFFICIAL DOC</span><a href="https://kind.sigs.k8s.io/docs/user/known-issues/" target="_blank" rel="noopener">kind known issues</a></div></section><section id="refs"><h2>10. Official documentation</h2><p class="lead"></p><table><tr><th>Topic</th><th>Link</th></tr><tr><td>kind quick start</td><td><a href="https://kind.sigs.k8s.io/docs/user/quick-start/" target="_blank" rel="noopener">kind.sigs.k8s.io: quick start</a></td></tr><tr><td>kind configuration</td><td><a href="https://kind.sigs.k8s.io/docs/user/configuration/" target="_blank" rel="noopener">kind.sigs.k8s.io: configuration</a></td></tr><tr><td>kind releases and node images</td><td><a href="https://github.com/kubernetes-sigs/kind/releases" target="_blank" rel="noopener">github.com: kind releases</a></td></tr><tr><td>Docker Engine on Ubuntu</td><td><a href="https://docs.docker.com/engine/install/ubuntu/" target="_blank" rel="noopener">docs.docker.com: Ubuntu install</a></td></tr><tr><td>kubectl installation</td><td><a href="https://kubernetes.io/docs/tasks/tools/" target="_blank" rel="noopener">kubernetes.io: install tools</a></td></tr><tr><td>Kubernetes Dashboard</td><td><a href="https://github.com/kubernetes/dashboard" target="_blank" rel="noopener">github.com: kubernetes/dashboard</a></td></tr><tr><td>Calico on kind</td><td><a href="https://docs.tigera.io/calico/latest/getting-started/kubernetes/kind" target="_blank" rel="noopener">docs.tigera.io: Calico on kind</a></td></tr></table><div class="note">The kind v0.33.0 release and the Calico and Dashboard versions follow your reference. Confirm they are current on the pages above before relying on them.</div></section></main>
-</div>
+kind delete clusters --all</pre>
+              </div>
+              <p>
+                The reference deleted <code>my-kind-cluster</code>, which does not match the cluster
+                created in section 3. The name must match, otherwise nothing is deleted.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section id="notes">
+          <h2>8. Notes</h2>
+          <p class="lead"></p>
+          <table>
+            <tr>
+              <th>Topic</th>
+              <th>Detail</th>
+            </tr>
+            <tr>
+              <td>Multiple clusters</td>
+              <td>
+                kind supports many clusters at once. Give each a unique <code>--name</code>. Each
+                gets its own kubectl context.
+              </td>
+            </tr>
+            <tr>
+              <td>Kubernetes version</td>
+              <td>
+                Change the <code>image:</code> tag in the config. Use tags from the kind release
+                notes.
+              </td>
+            </tr>
+            <tr>
+              <td>Ephemeral</td>
+              <td>
+                kind clusters are for development. They can break when Docker or the host restarts,
+                and the data is lost when the cluster is deleted.
+              </td>
+            </tr>
+            <tr>
+              <td>Exposing apps</td>
+              <td>
+                Node ports are inside Docker. Add <code>extraPortMappings</code> to the config, or
+                use <code>kubectl port-forward</code>.
+              </td>
+            </tr>
+          </table>
+          <div class="ref">
+            <span class="badge solid">OFFICIAL DOC</span
+            ><a
+              href="https://kind.sigs.k8s.io/docs/user/known-issues/"
+              target="_blank"
+              rel="noopener"
+              >kind known issues</a
+            ><a
+              href="https://kind.sigs.k8s.io/docs/user/configuration/#extra-port-mappings"
+              target="_blank"
+              rel="noopener"
+              >Exposing ports with extraPortMappings</a
+            >
+          </div>
+        </section>
+        <section id="trouble">
+          <h2>9. Troubleshooting</h2>
+          <p class="lead"></p>
+          <table>
+            <tr>
+              <th>Symptom</th>
+              <th>Cause and fix</th>
+            </tr>
+            <tr>
+              <td><code>permission denied</code> on the Docker socket</td>
+              <td>Your user is not in the docker group. Repeat step 1.2 and log in again.</td>
+            </tr>
+            <tr>
+              <td><code>failed to detect containerd snapshotter</code> or node fails to start</td>
+              <td>
+                The node image does not match the kind version. Use an image from the release notes
+                of your kind release.
+              </td>
+            </tr>
+            <tr>
+              <td><code>too many open files</code> and nodes crash</td>
+              <td>
+                Raise the inotify limits:
+                <code
+                  >sudo sysctl fs.inotify.max_user_watches=524288
+                  fs.inotify.max_user_instances=512</code
+                >. Persist them in <code>/etc/sysctl.d/99-kind.conf</code>.
+              </td>
+            </tr>
+            <tr>
+              <td>Nodes stay <code>NotReady</code> on the Calico cluster</td>
+              <td>
+                Calico is not installed or not ready yet. Check
+                <code>kubectl get pods -n calico-system</code> and
+                <code>kubectl get tigerastatus</code>.
+              </td>
+            </tr>
+            <tr>
+              <td>kubectl talks to the wrong cluster</td>
+              <td>Run <code>kubectl config use-context kind-&lt;name&gt;</code>.</td>
+            </tr>
+          </table>
+          <div class="ref">
+            <span class="badge solid">OFFICIAL DOC</span
+            ><a
+              href="https://kind.sigs.k8s.io/docs/user/known-issues/"
+              target="_blank"
+              rel="noopener"
+              >kind known issues</a
+            >
+          </div>
+        </section>
+        <section id="refs">
+          <h2>10. Official documentation</h2>
+          <p class="lead"></p>
+          <table>
+            <tr>
+              <th>Topic</th>
+              <th>Link</th>
+            </tr>
+            <tr>
+              <td>kind quick start</td>
+              <td>
+                <a
+                  href="https://kind.sigs.k8s.io/docs/user/quick-start/"
+                  target="_blank"
+                  rel="noopener"
+                  >kind.sigs.k8s.io: quick start</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td>kind configuration</td>
+              <td>
+                <a
+                  href="https://kind.sigs.k8s.io/docs/user/configuration/"
+                  target="_blank"
+                  rel="noopener"
+                  >kind.sigs.k8s.io: configuration</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td>kind releases and node images</td>
+              <td>
+                <a
+                  href="https://github.com/kubernetes-sigs/kind/releases"
+                  target="_blank"
+                  rel="noopener"
+                  >github.com: kind releases</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td>Docker Engine on Ubuntu</td>
+              <td>
+                <a
+                  href="https://docs.docker.com/engine/install/ubuntu/"
+                  target="_blank"
+                  rel="noopener"
+                  >docs.docker.com: Ubuntu install</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td>kubectl installation</td>
+              <td>
+                <a href="https://kubernetes.io/docs/tasks/tools/" target="_blank" rel="noopener"
+                  >kubernetes.io: install tools</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td>Headlamp</td>
+              <td>
+                <a
+                  href="https://headlamp.dev/docs/latest/installation/"
+                  target="_blank"
+                  rel="noopener"
+                  >Headlamp installation</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td>Calico on kind</td>
+              <td>
+                <a
+                  href="https://docs.tigera.io/calico/latest/getting-started/kubernetes/kind"
+                  target="_blank"
+                  rel="noopener"
+                  >docs.tigera.io: Calico on kind</a
+                >
+              </td>
+            </tr>
+          </table>
+          <div class="note">
+            The kind v0.33.0 release and the Calico version follow your reference. Confirm they are
+            current on the pages above before relying on them.
+          </div>
+        </section>
+      </main>
+    </div>
 
-<div class="back-bottom"><a class="back" href="index.html">Back</a></div>
-<footer><div class="in">KIND cluster setup guide. Check the <a href="https://kind.sigs.k8s.io/" target="_blank" rel="noopener">official kind documentation</a> for the latest changes.</div></footer>
+    <div class="back-bottom"><a class="back" href="index.html">Back</a></div>
+    <footer>
+      <div class="in">
+        KIND cluster setup guide. Check the
+        <a href="https://kind.sigs.k8s.io/" target="_blank" rel="noopener"
+          >official kind documentation</a
+        >
+        for the latest changes.
+      </div>
+    </footer>
 
-<script>
-document.querySelectorAll('.cb').forEach(function(box){
-  var b=document.createElement('button');
-  b.className='cp';b.type='button';b.textContent='Copy';
-  b.addEventListener('click',function(){
-    var t=box.querySelector('pre').innerText;
-    var done=function(){b.textContent='Copied';b.classList.add('ok');setTimeout(function(){b.textContent='Copy';b.classList.remove('ok')},1500)};
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){})}
-    else{var r=document.createRange();r.selectNodeContents(box.querySelector('pre'));var s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');done()}
-  });
-  box.appendChild(b);
-});
-var tb=document.getElementById('theme');
-function setLabel(){var d=document.documentElement.getAttribute('data-theme')==='dark';tb.setAttribute('aria-label',d?'Switch to light theme':'Switch to dark theme');tb.setAttribute('aria-pressed',d?'true':'false')}
-tb.addEventListener('click',function(){var n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);try{localStorage.setItem('kb-theme',n)}catch(e){}setLabel()});
-setLabel();
-var links=[].slice.call(document.querySelectorAll('#nav a'));
-var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
-function spy(){var y=scrollY+120,i=0;secs.forEach(function(s,k){if(s.offsetTop<=y)i=k});links.forEach(function(a,k){a.classList.toggle('on',k===i)})}
-addEventListener('scroll',spy,{passive:true});spy();
-</script>
-</body>
+    <script>
+      document.querySelectorAll(".cb").forEach(function (box) {
+        var b = document.createElement("button");
+        b.className = "cp";
+        b.type = "button";
+        b.textContent = "Copy";
+        b.addEventListener("click", function () {
+          var t = box.querySelector("pre").innerText;
+          var done = function () {
+            b.textContent = "Copied";
+            b.classList.add("ok");
+            setTimeout(function () {
+              b.textContent = "Copy";
+              b.classList.remove("ok");
+            }, 1500);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(t).then(done, function () {});
+          } else {
+            var r = document.createRange();
+            r.selectNodeContents(box.querySelector("pre"));
+            var s = getSelection();
+            s.removeAllRanges();
+            s.addRange(r);
+            document.execCommand("copy");
+            done();
+          }
+        });
+        box.appendChild(b);
+      });
+      var tb = document.getElementById("theme");
+      function setLabel() {
+        var d = document.documentElement.getAttribute("data-theme") === "dark";
+        tb.setAttribute("aria-label", d ? "Switch to light theme" : "Switch to dark theme");
+        tb.setAttribute("aria-pressed", d ? "true" : "false");
+      }
+      tb.addEventListener("click", function () {
+        var n = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", n);
+        try {
+          localStorage.setItem("kb-theme", n);
+        } catch (e) {}
+        setLabel();
+      });
+      setLabel();
+      var links = [].slice.call(document.querySelectorAll("#nav a"));
+      var secs = links.map(function (a) {
+        return document.querySelector(a.getAttribute("href"));
+      });
+      function spy() {
+        var y = scrollY + 120,
+          i = 0;
+        secs.forEach(function (s, k) {
+          if (s.offsetTop <= y) i = k;
+        });
+        links.forEach(function (a, k) {
+          a.classList.toggle("on", k === i);
+        });
+      }
+      addEventListener("scroll", spy, { passive: true });
+      spy();
+    </script>
+  </body>
 </html>
