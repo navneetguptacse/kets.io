@@ -14,11 +14,11 @@ Step-by-step guides for setting up Kubernetes three ways. Each guide is a single
 
 ## Guides
 
-| Guide | File | Use it for | Nodes |
-|-------|------|------------|-------|
-| kubeadm | [`kubeadm.html`](kubeadm.html) | A real multi-node cluster on Ubuntu or AWS EC2 with containerd and Calico | 1 control plane + workers |
-| kind | [`kind.html`](kind.html) | Kubernetes in Docker, with the Dashboard and an optional Calico cluster | Multi-node, in containers |
-| minikube | [`minikube.html`](minikube.html) | A quick local cluster with the Docker driver, Dashboard and add-ons | Single node (multi-node optional) |
+| Guide    | File                             | Use it for                                                                | Nodes                             |
+| -------- | -------------------------------- | ------------------------------------------------------------------------- | --------------------------------- |
+| kubeadm  | [`kubeadm.html`](kubeadm.html)   | A real multi-node cluster on Ubuntu or AWS EC2 with containerd and Calico | 1 control plane + workers         |
+| kind     | [`kind.html`](kind.html)         | Kubernetes in Docker, with an optional web UI and Calico cluster          | Multi-node, in containers         |
+| minikube | [`minikube.html`](minikube.html) | A quick local cluster with the Docker driver, Web UI and add-ons          | Single node (multi-node optional) |
 
 ### Which one should I pick?
 
@@ -43,16 +43,20 @@ GitHub shows `.html` files as source code, so use one of these:
 
 The pages load fonts from Google Fonts. Offline, they fall back to system fonts and still work.
 
+## Formatting
+
+Install the pinned formatter with `npm ci`. Run `npm run format` to format the documentation, or `npm run format:check` to check formatting without changing files.
+
 ## Tool versions used
 
-| Component | Version |
-|-----------|---------|
-| Kubernetes (kubeadm) | v1.36 |
-| Kubernetes (kind node image) | v1.35.1 |
-| kind | v0.33.0 |
-| Calico | v3.33.1 |
-| Kubernetes Dashboard (kind) | v2.7.0 |
-| minikube | latest release |
+| Component                    | Version                                             |
+| ---------------------------- | --------------------------------------------------- |
+| Kubernetes (kubeadm)         | v1.36                                               |
+| Kubernetes (kind node image) | v1.35.8                                             |
+| kind                         | v0.33.0                                             |
+| Calico                       | v3.33.1                                             |
+| Cluster web UI               | Optional Headlamp; Kubernetes Dashboard is archived |
+| minikube                     | latest release                                      |
 
 Versions follow the reference commands. Confirm they are current in the official documentation before a production install.
 

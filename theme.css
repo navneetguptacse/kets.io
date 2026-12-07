@@ -1,0 +1,330 @@
+/* Shared visual language based on the runbook's Carbon-inspired components. */
+:root {
+  --bg: #f4f4f4;
+  --fg: #161616;
+  --surf: #fff;
+  --line: #c6c6c6;
+  --line2: #e0e0e0;
+  --mut: #525252;
+  --hbg: #161616;
+  --hfg: #f4f4f4;
+  --hmut: #c6c6c6;
+  --cbg: #262626;
+  --cfg: #f4f4f4;
+  --thbg: #e0e0e0;
+  --thfg: #161616;
+  --wbg: #fcf4d6;
+  --wfg: #161616;
+  --wcode: #f1e6b2;
+  --ring: #393939;
+}
+:root[data-theme="dark"] {
+  --bg: #161616;
+  --fg: #f4f4f4;
+  --surf: #262626;
+  --line: #525252;
+  --line2: #393939;
+  --mut: #c6c6c6;
+  --hbg: #161616;
+  --hfg: #f4f4f4;
+  --hmut: #c6c6c6;
+  --cbg: #262626;
+  --cfg: #f4f4f4;
+  --thbg: #393939;
+  --thfg: #fff;
+  --wbg: #4a3c00;
+  --wfg: #fff;
+  --wcode: #655500;
+  --ring: #e0e0e0;
+}
+body {
+  font-size: 14px;
+  line-height: 1.43;
+  letter-spacing: 0.16px;
+}
+a {
+  color: #393939;
+  text-decoration: none;
+}
+a:hover {
+  color: #161616;
+  text-decoration: underline;
+}
+:root[data-theme="dark"] a {
+  color: #e0e0e0;
+}
+:root[data-theme="dark"] a:hover {
+  color: #ffffff;
+}
+header {
+  background: #161616;
+  border: 0;
+  padding: 3rem 3rem 2rem;
+}
+header .in {
+  max-width: 1200px;
+}
+header h1 {
+  font-size: clamp(2rem, 4vw, 2.625rem);
+  line-height: 1.19;
+  letter-spacing: 0;
+  max-width: 48rem;
+}
+header p {
+  font-size: 1.125rem;
+  font-weight: 300;
+  line-height: 1.45;
+}
+header .badge {
+  background: #393939;
+  border: 0;
+  color: #f4f4f4;
+}
+header .badge.solid {
+  background: #e0e0e0;
+  color: #161616;
+}
+.tags {
+  border-top: 1px solid #393939;
+  padding-top: 1.5rem;
+  margin-top: 2rem;
+}
+.wrap {
+  max-width: 1200px;
+  grid-template-columns: 16rem minmax(0, 1fr);
+}
+nav {
+  background: var(--surf);
+  padding: 1rem 0;
+}
+nav a {
+  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
+  color: var(--mut);
+}
+nav a.on {
+  border-left-color: #393939;
+  background: var(--bg);
+}
+main {
+  padding: 2rem 3rem 4rem;
+}
+section {
+  padding: 1rem 0 2rem;
+}
+h2 {
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.29;
+  margin-bottom: 1rem;
+}
+h3 {
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+p {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.lead {
+  color: var(--mut);
+}
+.step {
+  border: 1px solid var(--line2);
+  background: var(--surf);
+  margin: 1rem 0 1.5rem;
+}
+.step > .hd {
+  background: var(--surf);
+  border-bottom: 1px solid var(--line2);
+  padding: 1rem;
+}
+.step > .hd .n {
+  background: #393939;
+  color: #fff;
+  padding: 0.4rem 0.6rem;
+}
+.step > .bd {
+  padding: 1rem;
+}
+.badge {
+  border: 0;
+  background: #e0e0e0;
+  color: #161616;
+  font: 400 0.75rem/1.5rem var(--sans);
+  padding: 0 0.5rem;
+}
+.badge.solid {
+  background: #e0e0e0;
+  color: #161616;
+}
+.grid {
+  border-color: var(--line2);
+  background: var(--line2);
+}
+.grid div {
+  background: var(--surf);
+}
+.note,
+.ref {
+  background: var(--surf);
+  border: 1px solid var(--line2);
+  border-left: 3px solid #393939;
+  padding: 0.75rem 1rem;
+}
+.note.warn {
+  background: var(--wbg);
+  color: var(--wfg);
+  border: 1px solid var(--line2);
+  border-left: 3px solid #f1c21b;
+}
+.note.warn code {
+  background: var(--wcode);
+  color: var(--wfg);
+}
+code {
+  background: var(--line2);
+  color: var(--fg);
+}
+.cb {
+  border: 0;
+  background: #262626;
+}
+.cb pre {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: #f4f4f4;
+}
+.cb .cp {
+  background: #393939;
+  color: #f4f4f4;
+}
+.cb .cp:hover {
+  background: #525252;
+}
+table {
+  background: var(--surf);
+}
+th {
+  background: var(--thbg);
+  color: var(--thfg);
+}
+tr:nth-child(even) td {
+  background: var(--surf);
+}
+td {
+  border-color: var(--line2);
+}
+footer {
+  background: #161616;
+}
+footer a,
+.back {
+  color: #f4f4f4;
+}
+:root[data-theme="dark"] footer a,
+:root[data-theme="dark"] .back {
+  color: #f4f4f4;
+}
+.back-bottom .back {
+  color: var(--fg);
+}
+.btn {
+  background: #393939 !important;
+  color: #fff !important;
+  border: 0 !important;
+}
+.btn:hover {
+  background: #161616 !important;
+}
+@media (max-width: 900px) {
+  header {
+    padding: 2.5rem 1.25rem 2rem;
+  }
+  main {
+    padding: 1rem 1.25rem 3rem;
+  }
+  table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+@media print {
+  body {
+    background: #fff;
+    color: #161616;
+  }
+  header {
+    background: #fff;
+    color: #161616;
+  }
+  header p {
+    color: #525252;
+  }
+}
+
+/* Align the return link with the guide content, including the side navigation. */
+.back-bottom {
+  padding: 0 3rem 3rem 19rem;
+}
+:root[data-theme="dark"] .back-bottom .back {
+  color: var(--fg);
+}
+:root[data-theme="dark"] .back-bottom .back:hover {
+  color: var(--bg);
+}
+@media (max-width: 900px) {
+  .back-bottom {
+    padding: 0 1.25rem 3rem;
+  }
+}
+
+/* Keep the section navigation only as tall as its contents. */
+nav {
+  height: auto;
+  max-height: 100vh;
+}
+
+/* End the sidebar at the bottom of the guide and keep the return link close. */
+@media (min-width: 901px) {
+  nav {
+    position: relative;
+    top: auto;
+    align-self: stretch;
+    max-height: none;
+    overflow: visible;
+    margin-bottom: 6.9rem;
+  }
+}
+.back-bottom {
+  padding-top: 0.25rem;
+}
+
+/* Neutral accents remain visible on both light and dark surfaces. */
+a:not(.back):not(.btn) {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+:root[data-theme="dark"] nav a.on {
+  border-left-color: #c6c6c6;
+}
+:root[data-theme="dark"] .note:not(.warn),
+:root[data-theme="dark"] .ref {
+  border-left-color: #c6c6c6;
+}
+
+/* Maintain contrast where links sit on dark surfaces or invert on hover. */
+footer a:hover,
+:root[data-theme="dark"] footer a:hover {
+  color: #fff;
+}
+header .back:hover,
+:root[data-theme="dark"] header .back:hover {
+  color: #161616;
+  background: #f4f4f4;
+}
+.back-bottom .back:hover,
+:root[data-theme="dark"] .back-bottom .back:hover {
+  color: var(--bg);
+  background: var(--fg);
+}
