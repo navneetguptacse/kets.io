@@ -14,34 +14,34 @@ Step-by-step guides for setting up Kubernetes three ways and learning how a clus
 
 ## Guides
 
-| Guide | File | Use it for | Nodes |
-|-------|------|------------|-------|
-| kubeadm | [`kubeadm.html`](kubeadm.html) | A real multi-node cluster on Ubuntu or AWS EC2 with containerd and Calico | 1 control plane + workers |
-| kind | [`kind.html`](kind.html) | Kubernetes in Docker, with the Dashboard and an optional Calico cluster | Multi-node, in containers |
-| minikube | [`minikube.html`](minikube.html) | A quick local cluster with the Docker driver, Dashboard and add-ons | Single node (multi-node optional) |
-| Concepts and architecture | [`concepts.html`](concepts.html) | 36 topics, downloadable YAML labs, kubectl walkthroughs and 38 offline Mermaid diagrams | Any test cluster |
+| Guide                     | File                             | Use it for                                                                              | Nodes                             |
+| ------------------------- | -------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------- |
+| kubeadm                   | [`kubeadm.html`](kubeadm.html)   | A real multi-node cluster on Ubuntu or AWS EC2 with containerd and Calico               | 1 control plane + workers         |
+| kind                      | [`kind.html`](kind.html)         | Kubernetes in Docker, with the Dashboard and an optional Calico cluster                 | Multi-node, in containers         |
+| minikube                  | [`minikube.html`](minikube.html) | A quick local cluster with the Docker driver, Dashboard and add-ons                     | Single node (multi-node optional) |
+| concepts and architecture | [`concepts.html`](concepts.html) | 36 topics, downloadable YAML labs, kubectl walkthroughs and 38 offline Mermaid diagrams | Any test cluster                  |
 
 ### Which one should I pick?
 
-- **Concepts and architecture** to trace how Kubernetes runs a workload and routes traffic to it.
+- **concepts and architecture** to trace how Kubernetes runs a workload and routes traffic to it.
 - **kubeadm** to learn how a real cluster is built, or to run one on several machines.
 - **kind** for fast, disposable multi-node clusters on one machine, and for CI.
 - **minikube** for the quickest local start with built-in add-ons.
 
 ## Kubernetes examples
 
-Open [Concepts and architecture](concepts.html) and expand a **YAML lab** to create resources or a **Walkthrough** to inspect an existing example. The HTML includes offline downloads. All YAML files are in [manifests/](manifests/). If you cloned the repository, run the file-based kubectl commands from that directory.
+Open [concepts and architecture](concepts.html) and expand a **YAML lab** to create resources or a **Walkthrough** to inspect an existing example. The HTML includes offline downloads. All YAML files are in [manifests/](manifests/). If you cloned the repository, run the file-based kubectl commands from that directory.
 
 Use a disposable cluster. Start with the web lab in the guide or create [namespace.yaml](manifests/namespace.yaml) followed by [web.yaml](manifests/web.yaml). Choose one optional lab at a time and follow its prerequisites and cleanup instructions. Applying the entire directory can create unwanted disks, routes and cluster-wide resources.
 
-| Sections | What to try |
-|---|---|
-| 01–06 | Trace the web Deployment through its ReplicaSet, Pods, Service and mounted configuration. |
+| Sections  | What to try                                                                                                                          |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 01–06     | Trace the web Deployment through its ReplicaSet, Pods, Service and mounted configuration.                                            |
 | 07–10, 35 | Mount a dummy Secret and compare [namespace access](manifests/pod-reader.yaml) with [cluster access](manifests/inventory-rbac.yaml). |
-| 11–16 | Test admission in a separate namespace, then explore scaling, disruptions, network isolation and routing. |
-| 17–19, 23 | Inspect storage classes before requesting a disk. Check reclaim policies before deleting claims. |
-| 20–22, 24 | Run a report, test a suspended schedule, inspect node agents or register a test API. |
-| 25–34, 36 | Inspect node placement, Service discovery, health checks, shared files and controller status. |
+| 11–16     | Test admission in a separate namespace, then explore scaling, disruptions, network isolation and routing.                            |
+| 17–19, 23 | Inspect storage classes before requesting a disk. Check reclaim policies before deleting claims.                                     |
+| 20–22, 24 | Run a report, test a suspended schedule, inspect node agents or register a test API.                                                 |
+| 25–34, 36 | Inspect node placement, Service discovery, health checks, shared files and controller status.                                        |
 
 ## How to view the guides
 
@@ -62,14 +62,14 @@ The pages load fonts from Google Fonts. Offline, they fall back to system fonts 
 
 ## Tool versions used
 
-| Component | Version |
-|-----------|---------|
-| Kubernetes (kubeadm) | v1.36 |
-| Kubernetes (kind node image) | v1.35.1 |
-| kind | v0.33.0 |
-| Calico | v3.33.1 |
-| Kubernetes Dashboard (kind) | v2.7.0 |
-| minikube | latest release |
+| Component                    | Version        |
+| ---------------------------- | -------------- |
+| Kubernetes (kubeadm)         | v1.36          |
+| Kubernetes (kind node image) | v1.35.8        |
+| kind                         | v0.33.0        |
+| Calico                       | v3.33.1        |
+| Kubernetes Dashboard (kind)  | v2.7.0         |
+| minikube                     | latest release |
 
 Versions follow the reference commands. Confirm they are current in the official documentation before a production install.
 
