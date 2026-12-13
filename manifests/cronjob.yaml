@@ -1,0 +1,26 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: inventory-daily
+  namespace: shop
+spec:
+  schedule: 0 2 * * *
+  timeZone: Etc/UTC
+  suspend: true
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          automountServiceAccountToken: false
+          containers:
+            - name: report
+              image: busybox:1.37
+              command:
+                - sh
+                - -c
+                - echo "Inventory complete"
+          restartPolicy: Never

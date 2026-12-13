@@ -1,0 +1,7 @@
+apiVersion: guide.example.com/v1
+kind: Backup
+metadata:
+  name: nightly
+  namespace: shop
+spec:
+  retentionDays: 7

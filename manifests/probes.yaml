@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: health-demo
+  namespace: shop
+  labels:
+    app: health-demo
+spec:
+  automountServiceAccountToken: false
+  containers:
+    - name: web
+      image: nginx/nginx-unprivileged:stable
+      ports:
+        - containerPort: 8080
+      resources:
+        requests:
+          cpu: 50m
+          memory: 32Mi
+        limits:
+          cpu: 250m
+          memory: 128Mi
+      readinessProbe:
+        httpGet:
+          path: /
+          port: 8080
+      startupProbe:
+        httpGet:
+          path: /
+          port: 8080
+        periodSeconds: 2
+        failureThreshold: 30
+      livenessProbe:
+        httpGet:
+          path: /
+          port: 8080
+        periodSeconds: 10
+        failureThreshold: 3

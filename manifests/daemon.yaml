@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: guide-agent
+  namespace: shop
+spec:
+  selector:
+    matchLabels:
+      app: guide-agent
+  template:
+    metadata:
+      labels:
+        app: guide-agent
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: agent
+          image: busybox:1.37
+          command:
+            - sh
+            - -c
+            - hostname; sleep 86400
+      nodeSelector:
+        kubernetes.io/os: linux

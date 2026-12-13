@@ -1,0 +1,53 @@
+# Section 35. Use only in a disposable cluster with a shop namespace.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: inventory-local
+  namespace: shop
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: inventory-global
+  namespace: shop
+automountServiceAccountToken: false
+---
+# Both bindings reuse this list-only rule.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: guide-inventory
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "nodes"]
+    verbs: ["list"]
+---
+# Team A can list Pods only in shop.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: guide-inventory-local
+  namespace: shop
+subjects:
+  - kind: ServiceAccount
+    name: inventory-local
+    namespace: shop
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: guide-inventory
+---
+# Team B can list Pods in every namespace and list Nodes.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: guide-inventory-global
+subjects:
+  - kind: ServiceAccount
+    name: inventory-global
+    namespace: shop
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: guide-inventory

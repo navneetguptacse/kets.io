@@ -1,0 +1,50 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: peers
+  namespace: shop
+spec:
+  clusterIP: None
+  selector:
+    app: guide-db
+  ports:
+    - port: 8080
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: guide-db
+  namespace: shop
+spec:
+  selector:
+    matchLabels:
+      app: guide-db
+  template:
+    metadata:
+      labels:
+        app: guide-db
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: web
+          image: nginx/nginx-unprivileged:stable
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  serviceName: peers
+  replicas: 2
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 1Gi

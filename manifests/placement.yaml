@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: placement-demo
+  namespace: shop
+  labels:
+    app: placement-demo
+spec:
+  automountServiceAccountToken: false
+  containers:
+    - name: worker
+      image: busybox:1.37
+      command:
+        - sleep
+        - "1800"
+  nodeSelector:
+    kubernetes.io/os: linux
+  affinity:
+    nodeAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 50
+          preference:
+            matchExpressions:
+              - key: topology.kubernetes.io/zone
+                operator: In
+                values:
+                  - zone-a
+  tolerations:
+    - key: dedicated
+      operator: Equal
+      value: lab
+      effect: NoSchedule
